@@ -2108,699 +2108,699 @@ body.christmas-mode #santa-tracker-modal.open {
   transition: all 0.2s ease;
 }
 
-  .tracker-refresh-btn {
-    background: rgba(46, 229, 157, 0.16);
-    border: 1.5px solid rgba(46, 229, 157, 0.6);
-    color: #d1fae5;
+.tracker-refresh-btn {
+  background: rgba(46, 229, 157, 0.16);
+  border: 1.5px solid rgba(46, 229, 157, 0.6);
+  color: #d1fae5;
+}
+
+.tracker-refresh-btn:hover {
+  background: #2ee59d;
+  color: #091729;
+}
+
+.tracker-refresh-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.tracker-flyby-btn {
+  background: linear-gradient(135deg, #e63946, #c1121f);
+  border: 1.5px solid rgba(255, 209, 102, 0.65);
+  color: #ffffff;
+}
+
+.tracker-flyby-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(230, 57, 70, 0.45);
+}
+
+.tracker-updated {
+  margin-left: auto;
+  color: #93b7db;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 720px) {
+  .tracker-card {
+    padding: 18px 16px;
   }
 
-    .tracker-refresh-btn:hover {
-      background: #2ee59d;
-      color: #091729;
-    }
-
-    .tracker-refresh-btn:disabled {
-      opacity: 0.55;
-      cursor: wait;
-    }
-
-    .tracker-flyby-btn {
-      background: linear-gradient(135deg, #e63946, #c1121f);
-      border: 1.5px solid rgba(255, 209, 102, 0.65);
-      color: #ffffff;
-    }
-
-    .tracker-flyby-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(230, 57, 70, 0.45);
-    }
-
-      .tracker-updated {
-        margin-left: auto;
-        color: #93b7db;
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: 0.8rem;
-      }
-
-      @media (max-width: 720px) {
-        .tracker-card {
-          padding: 18px 16px;
-        }
-
-        .tracker-stats {
-          grid-template-columns: 1fr;
-        }
-
-          .tracker-updated {
-            margin-left: 0;
-          }
-        }
-
-        body.christmas-mode .social-media {
-          margin-top: 42px;
-        }
-
-        body.christmas-mode .social-media a {
-          border-color: rgba(255, 232, 163, 0.25);
-          background: rgba(255, 255, 255, 0.04);
-          color: #dbeafe;
-        }
-
-        body.christmas-mode .social-media a:hover {
-          color: #ffd166;
-          border-color: #ffd166;
-          box-shadow: 0 10px 24px rgba(255, 209, 102, 0.25);
-        }
-
-        /* Google Doodle Illustrated Vignette */
-        body.christmas-mode .doodle-scene {
-          display: block;
-          flex: 0 1 540px;
-          max-width: 540px;
-          width: 100%;
-          cursor: pointer;
-          transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.35s ease;
-          filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.52));
-          outline: none;
-        }
-
-        body.christmas-mode .doodle-scene:hover,
-        body.christmas-mode .doodle-scene:focus-visible {
-          transform: translateY(-6px) scale(1.02);
-          filter: drop-shadow(0 32px 68px rgba(255, 209, 102, 0.22));
-        }
-
-        .doodle-svg {
-          width: 100%;
-          height: auto;
-          display: block;
-        }
-
-        /* Subtle Google Doodle SVG internal animations */
-        .doodle-sleigh-group {
-          animation: sleigh-float 4.2s ease-in-out infinite;
-          transform-origin: center;
-        }
-
-        @keyframes sleigh-float {
-
-          0%,
-          100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-
-          50% {
-            transform: translateY(-9px) rotate(-1deg);
-          }
-        }
-
-        .doodle-reindeer.r1 {
-          animation: reindeer-bob 0.85s ease-in-out infinite;
-        }
-
-        .doodle-reindeer.r2 {
-          animation: reindeer-bob 0.85s ease-in-out infinite 0.18s;
-        }
-
-        .doodle-reindeer.r3 {
-          animation: reindeer-bob 0.85s ease-in-out infinite 0.34s;
-        }
-
-        @keyframes reindeer-bob {
-
-          0%,
-          100% {
-            translate: 0 0;
-          }
-
-          50% {
-            translate: 0 -4px;
-          }
-        }
-
-        .rudolph-glow {
-          animation: rudolph-pulse 1.4s ease-in-out infinite;
-          transform-origin: 65px 9.5px;
-        }
-
-        @keyframes rudolph-pulse {
-
-          0%,
-          100% {
-            opacity: 0.7;
-            transform: scale(0.92);
-          }
-
-          50% {
-            opacity: 1;
-            transform: scale(1.3);
-          }
-        }
-
-        .doodle-aurora {
-          animation: aurora-drift 8s ease-in-out infinite alternate;
-        }
-
-        @keyframes aurora-drift {
-          0% {
-            transform: translateX(-16px) translateY(0);
-            opacity: 0.65;
-          }
-
-          100% {
-            transform: translateX(16px) translateY(-6px);
-            opacity: 1;
-          }
-        }
-
-        .doodle-stars {
-          animation: stars-twinkle 3.2s ease-in-out infinite alternate;
-        }
-
-        @keyframes stars-twinkle {
-          0% {
-            opacity: 0.65;
-          }
-
-          100% {
-            opacity: 1;
-          }
-        }
-
-        .smoke-puff {
-          animation: chimney-smoke 3.6s ease-out infinite;
-        }
-
-        .smoke-puff.s2 {
-          animation-delay: 1.2s;
-        }
-
-        .smoke-puff.s3 {
-          animation-delay: 2.4s;
-        }
-
-        @keyframes chimney-smoke {
-          0% {
-            transform: translate(0, 0) scale(0.8);
-            opacity: 0.6;
-          }
-
-          100% {
-            transform: translate(14px, -24px) scale(1.65);
-            opacity: 0;
-          }
-        }
-
-        /* Seamless Winter Horizon Divider */
-        body.christmas-mode .christmas-horizon {
-          display: block;
-          width: 100%;
-          line-height: 0;
-          margin-top: -40px;
-          position: relative;
-          z-index: 2;
-          pointer-events: none;
-        }
-
-        .christmas-horizon svg {
-          width: 100%;
-          height: clamp(64px, 8vw, 120px);
-          display: block;
-        }
-
-        /* Selected Works Section — Snow-Capped Frosted Cards */
-        body.christmas-mode #projects {
-          padding-top: 80px;
-        }
-
-        body.christmas-mode .section-title {
-          background: linear-gradient(90deg, #ffffff 0%, #ffd166 55%, #ff8fa3 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          font-family: 'Mountains of Christmas', 'Space Grotesk', cursive;
-          font-size: clamp(2.8rem, 6vw, 4.4rem);
-          font-weight: 700;
-          text-align: center;
-          margin-bottom: 64px;
-          filter: drop-shadow(0 6px 20px rgba(255, 209, 102, 0.2));
-        }
-
-        body.christmas-mode .projects-container {
-          gap: 26px 22px;
-        }
-
-        body.christmas-mode .project-card {
-          background: linear-gradient(160deg, rgba(20, 46, 74, 0.86), rgba(9, 25, 45, 0.94));
-          border: 1.5px solid rgba(205, 232, 255, 0.22);
-          border-top-color: rgba(255, 255, 255, 0.72);
-          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-          overflow: visible;
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
-        }
-
-        body.christmas-mode .project-card::before {
-          border-radius: 20px;
-          background: radial-gradient(circle at top right, rgba(255, 209, 102, 0.16), transparent 68%);
-          pointer-events: none;
-        }
-
-        /* Lightweight pure-CSS fluffy snow cap resting on top of every card */
-        body.christmas-mode .project-card::after {
-          content: '';
-          position: absolute;
-          top: -7px;
-          left: -2px;
-          right: -2px;
-          height: 20px;
-          pointer-events: none;
-          z-index: 4;
-          background-repeat: no-repeat;
-          background-size: 100% 100%;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24' preserveAspectRatio='none'%3E%3Cpath d='M0,14 C18,2 44,2 64,11 C88,2 128,16 164,8 C202,1 236,15 268,6 C288,1 308,4 320,12 L320,18 C300,20 282,13 262,18 C236,11 200,21 168,15 C132,22 92,10 58,18 C32,12 14,19 0,16 Z' fill='%23f4f9ff'/%3E%3C/svg%3E");
-          opacity: 0.94;
-        }
-
-        body.christmas-mode .project-card:hover {
-          border-color: rgba(255, 209, 102, 0.72);
-          border-top-color: #ffffff;
-          box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 209, 102, 0.22);
-          transform: translateY(-8px) scale(1.018);
-        }
-
-        body.christmas-mode .project-card h3 {
-          color: #f8fbff;
-        }
-
-        body.christmas-mode .project-card p {
-          color: #bdd3ea;
-        }
-
-        body.christmas-mode .shiny-cta {
-          background: linear-gradient(135deg, rgba(230, 57, 70, 0.22), rgba(255, 209, 102, 0.14));
-          border: 1px solid rgba(255, 209, 102, 0.45);
-          color: #ffe8a3;
-        }
-
-        body.christmas-mode .shiny-cta:hover {
-          background: linear-gradient(135deg, #e63946, #c1121f);
-          border-color: #ffd166;
-          color: #ffffff;
-          transform: translateX(5px);
-        }
-
-        /* Vintage North Pole Air Mail Postcard Contact Section */
-        body.christmas-mode .contact-section {
-          position: relative;
-          max-width: 960px;
-          margin: 40px auto 80px;
-          padding: 86px 42px;
-          border-radius: 28px;
-          color: #16324f;
-          background:
-            linear-gradient(#fffaf0, #fff4df) padding-box,
-            repeating-linear-gradient(-45deg,
-              #e63946 0px,
-              #e63946 16px,
-              #fffaf0 16px,
-              #fffaf0 28px,
-              #1d7856 28px,
-              #1d7856 44px,
-              #fffaf0 44px,
-              #fffaf0 56px) border-box;
-          border: 10px solid transparent;
-          box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
-          overflow: hidden;
-        }
-
-        body.christmas-mode .postcard-stamp {
-          display: block;
-          position: absolute;
-          top: 22px;
-          right: 26px;
-          width: 92px;
-          height: 92px;
-          color: rgba(230, 57, 70, 0.72);
-          transform: rotate(12deg);
-          pointer-events: none;
-          font-family: 'Space Grotesk', sans-serif;
-        }
-
-        body.christmas-mode .contact-section p {
-          font-family: 'Mountains of Christmas', 'Space Grotesk', cursive;
-          font-size: clamp(1.85rem, 3.6vw, 2.75rem);
-          font-weight: 700;
-          color: #1d7856;
-          margin-bottom: 18px;
-        }
-
-        body.christmas-mode .contact-section a {
-          color: #c1121f;
-          font-size: clamp(1.35rem, 4vw, 3.1rem);
-          word-break: break-word;
-        }
-
-        body.christmas-mode .contact-section a::after {
-          background: linear-gradient(90deg, #e63946, #ffd166, #1d7856);
-        }
-
-        body.christmas-mode .contact-section a:hover {
-          color: #1d7856;
-        }
-
-        /* Snowbank & Waving Snowman Footer */
-        body.christmas-mode .christmas-footer-scene {
-          display: block;
-          width: 100%;
-          line-height: 0;
-          margin-bottom: -2px;
-          position: relative;
-          z-index: 2;
-          pointer-events: none;
-        }
-
-        .christmas-footer-scene svg {
-          width: 100%;
-          height: clamp(95px, 12vw, 165px);
-          display: block;
-        }
-
-        .snowman-wave {
-          transform-box: fill-box;
-          transform-origin: left bottom;
-          animation: snowman-arm-wave 1.8s ease-in-out infinite;
-        }
-
-        @keyframes snowman-arm-wave {
-
-          0%,
-          100% {
-            transform: rotate(-10deg);
-          }
-
-          50% {
-            transform: rotate(14deg);
-          }
-        }
-
-        .snowman-scarf {
-          transform-box: fill-box;
-          transform-origin: left top;
-          animation: scarf-flutter 2.8s ease-in-out infinite;
-        }
-
-        @keyframes scarf-flutter {
-
-          0%,
-          100% {
-            transform: rotate(0deg);
-          }
-
-          50% {
-            transform: rotate(8deg);
-          }
-        }
-
-        body.christmas-mode footer {
-          background: #f0f7ff;
-          border-top: none;
-          color: #16324f;
-          font-weight: 600;
-          padding: 24px 20px 38px;
-        }
-
-        /* Interactive Full-Screen Santa Flyby & Parachuting Gifts */
-        body.christmas-mode #sky-sleigh-layer {
-          display: block;
-          position: fixed;
-          inset: 0;
-          pointer-events: none;
-          z-index: 9500;
-          overflow: hidden;
-        }
-
-        .sky-sleigh-runner {
-          position: fixed;
-          top: 16vh;
-          left: -580px;
-          width: min(520px, 78vw);
-          pointer-events: none;
-          filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
-          animation: sleigh-fly-across 9s linear forwards;
-          z-index: 9501;
-        }
-
-        @keyframes sleigh-fly-across {
-          0% {
-            transform: translate(0, 32px) rotate(-3deg);
-            opacity: 0;
-          }
-
-          6% {
-            opacity: 1;
-          }
-
-          25% {
-            transform: translate(calc(25vw + 160px), -14px) rotate(-1deg);
-          }
-
-          50% {
-            transform: translate(calc(50vw + 320px), 18px) rotate(1.5deg);
-          }
-
-          75% {
-            transform: translate(calc(75vw + 480px), -20px) rotate(-2deg);
-          }
-
-          94% {
-            opacity: 1;
-          }
-
-          100% {
-            transform: translate(calc(100vw + 740px), -6px) rotate(-4deg);
-            opacity: 0;
-          }
-        }
-
-        .falling-gift {
-          position: fixed;
-          top: 0;
-          width: 58px;
-          height: 76px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          pointer-events: auto;
-          cursor: pointer;
-          z-index: 9502;
-          user-select: none;
-          filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
-          animation: gift-parachute-fall 7.5s linear forwards;
-          transition: transform 0.15s ease;
-        }
-
-        .falling-gift:hover {
-          transform: scale(1.18);
-        }
-
-        .gift-chute {
-          width: 44px;
-          height: 22px;
-          border-radius: 44px 44px 4px 4px;
-          background: repeating-linear-gradient(90deg, #e63946 0 11px, #fffdf7 11px 22px);
-          border: 1.5px solid #0f172a;
-        }
-
-        .gift-lines {
-          width: 24px;
-          height: 16px;
-          border-left: 1.5px solid rgba(255, 248, 214, 0.85);
-          border-right: 1.5px solid rgba(255, 248, 214, 0.85);
-          transform: perspective(20px) rotateX(18deg);
-        }
-
-        .gift-box-icon {
-          font-size: 2rem;
-          line-height: 1;
-          margin-top: -2px;
-          animation: gift-swing 1.6s ease-in-out infinite alternate;
-        }
-
-        @keyframes gift-swing {
-          0% {
-            transform: rotate(-12deg);
-          }
-
-          100% {
-            transform: rotate(12deg);
-          }
-        }
-
-        @keyframes gift-parachute-fall {
-          0% {
-            transform: translate(0, 0);
-            opacity: 1;
-          }
-
-          25% {
-            transform: translate(-22px, 24vh);
-          }
-
-          50% {
-            transform: translate(18px, 48vh);
-          }
-
-          75% {
-            transform: translate(-14px, 72vh);
-            opacity: 1;
-          }
-
-          100% {
-            transform: translate(10px, 102vh);
-            opacity: 0;
-          }
-        }
-
-        /* Festive Gift / Status Toast Layer */
-        body.christmas-mode #gift-toast-layer {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 10px;
-          position: fixed;
-          bottom: 26px;
-          left: 50%;
-          transform: translateX(-50%);
-          z-index: 10005;
-          pointer-events: none;
-        }
-
-        .gift-toast {
-          background: linear-gradient(135deg, #0d2240, #163a5f);
-          border: 1.5px solid #ffd166;
-          color: #fff8d6;
-          padding: 12px 22px;
-          border-radius: 999px;
-          font-family: 'Space Grotesk', sans-serif;
-          font-size: 0.95rem;
-          font-weight: 600;
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 209, 102, 0.28);
-          animation: toast-pop-fade 3.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-          white-space: nowrap;
-        }
-
-        @keyframes toast-pop-fade {
-          0% {
-            transform: translateY(20px) scale(0.85);
-            opacity: 0;
-          }
-
-          12% {
-            transform: translateY(0) scale(1);
-            opacity: 1;
-          }
-
-          84% {
-            transform: translateY(0) scale(1);
-            opacity: 1;
-          }
-
-          100% {
-            transform: translateY(-14px) scale(0.95);
-            opacity: 0;
-          }
-        }
-
-        /* Console Easter Egg look in Christmas Mode */
-        body.christmas-mode #console-layer {
-          background: #071326;
-          color: #2ee59d;
-          border: 2px solid rgba(255, 209, 102, 0.4);
-        }
-
-        /* Responsive Christmas Mode */
-        @media (max-width: 1023px) {
-          body.christmas-mode .hero-wrapper {
-            flex-direction: column;
-            text-align: center;
-            padding: 170px 24px 60px 24px;
-            gap: 36px;
-          }
-
-          body.christmas-mode .hero-badge-row,
-          body.christmas-mode .hero-actions,
-          body.christmas-mode .social-media {
-            justify-content: center;
-          }
-
-          body.christmas-mode .sub-heading {
-            margin-left: auto;
-            margin-right: auto;
-          }
-
-          body.christmas-mode .doodle-scene {
-            max-width: 480px;
-          }
-        }
-
-        @media (max-width: 768px) {
-          body.christmas-mode .santa-hat-wrap {
-            top: -15px;
-            left: -14px;
-            width: 28px;
-            height: 24px;
-          }
-
-          body.christmas-mode .hero-wrapper {
-            padding: 210px 20px 56px 20px;
-          }
-
-          body.christmas-mode .contact-section {
-            margin: 30px 16px 60px;
-            padding: 78px 20px 52px;
-          }
-
-          body.christmas-mode .postcard-stamp {
-            width: 68px;
-            height: 68px;
-            top: 12px;
-            right: 12px;
-          }
-
-          body.christmas-mode .santa-sleigh-btn,
-          body.christmas-mode .track-santa-btn {
-            padding: 13px 18px;
-            font-size: 0.9rem;
-          }
-        }
-
-        @media (pointer: coarse) {
-
-          body,
-          a,
-          button {
-            cursor: auto;
-          }
-
-          .cursor {
-            display: none;
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-
-          .doodle-sleigh-group,
-          .doodle-reindeer,
-          .doodle-aurora,
-          .doodle-stars,
-          .rudolph-glow,
-          .smoke-puff,
-          .santa-hat-wrap,
-          .xmas-bulb-wrap,
-          .xmas-bulb,
-          .snowman-wave,
-          .snowman-scarf,
-          .countdown-dot {
-            animation: none !important;
-          }
-        }
+  .tracker-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .tracker-updated {
+    margin-left: 0;
+  }
+}
+
+body.christmas-mode .social-media {
+  margin-top: 42px;
+}
+
+body.christmas-mode .social-media a {
+  border-color: rgba(255, 232, 163, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: #dbeafe;
+}
+
+body.christmas-mode .social-media a:hover {
+  color: #ffd166;
+  border-color: #ffd166;
+  box-shadow: 0 10px 24px rgba(255, 209, 102, 0.25);
+}
+
+/* Google Doodle Illustrated Vignette */
+body.christmas-mode .doodle-scene {
+  display: block;
+  flex: 0 1 540px;
+  max-width: 540px;
+  width: 100%;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.35s ease;
+  filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.52));
+  outline: none;
+}
+
+body.christmas-mode .doodle-scene:hover,
+body.christmas-mode .doodle-scene:focus-visible {
+  transform: translateY(-6px) scale(1.02);
+  filter: drop-shadow(0 32px 68px rgba(255, 209, 102, 0.22));
+}
+
+.doodle-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Subtle Google Doodle SVG internal animations */
+.doodle-sleigh-group {
+  animation: sleigh-float 4.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes sleigh-float {
+
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-9px) rotate(-1deg);
+  }
+}
+
+.doodle-reindeer.r1 {
+  animation: reindeer-bob 0.85s ease-in-out infinite;
+}
+
+.doodle-reindeer.r2 {
+  animation: reindeer-bob 0.85s ease-in-out infinite 0.18s;
+}
+
+.doodle-reindeer.r3 {
+  animation: reindeer-bob 0.85s ease-in-out infinite 0.34s;
+}
+
+@keyframes reindeer-bob {
+
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+.rudolph-glow {
+  animation: rudolph-pulse 1.4s ease-in-out infinite;
+  transform-origin: 65px 9.5px;
+}
+
+@keyframes rudolph-pulse {
+
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+.doodle-aurora {
+  animation: aurora-drift 8s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translateX(-16px) translateY(0);
+    opacity: 0.65;
+  }
+
+  100% {
+    transform: translateX(16px) translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.doodle-stars {
+  animation: stars-twinkle 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes stars-twinkle {
+  0% {
+    opacity: 0.65;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.smoke-puff {
+  animation: chimney-smoke 3.6s ease-out infinite;
+}
+
+.smoke-puff.s2 {
+  animation-delay: 1.2s;
+}
+
+.smoke-puff.s3 {
+  animation-delay: 2.4s;
+}
+
+@keyframes chimney-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translate(14px, -24px) scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Seamless Winter Horizon Divider */
+body.christmas-mode .christmas-horizon {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  margin-top: -40px;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.christmas-horizon svg {
+  width: 100%;
+  height: clamp(64px, 8vw, 120px);
+  display: block;
+}
+
+/* Selected Works Section — Snow-Capped Frosted Cards */
+body.christmas-mode #projects {
+  padding-top: 80px;
+}
+
+body.christmas-mode .section-title {
+  background: linear-gradient(90deg, #ffffff 0%, #ffd166 55%, #ff8fa3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: 'Mountains of Christmas', 'Space Grotesk', cursive;
+  font-size: clamp(2.8rem, 6vw, 4.4rem);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 64px;
+  filter: drop-shadow(0 6px 20px rgba(255, 209, 102, 0.2));
+}
+
+body.christmas-mode .projects-container {
+  gap: 26px 22px;
+}
+
+body.christmas-mode .project-card {
+  background: linear-gradient(160deg, rgba(20, 46, 74, 0.86), rgba(9, 25, 45, 0.94));
+  border: 1.5px solid rgba(205, 232, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  overflow: visible;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+body.christmas-mode .project-card::before {
+  border-radius: 20px;
+  background: radial-gradient(circle at top right, rgba(255, 209, 102, 0.16), transparent 68%);
+  pointer-events: none;
+}
+
+/* Lightweight pure-CSS fluffy snow cap resting on top of every card */
+body.christmas-mode .project-card::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: -2px;
+  right: -2px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 4;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24' preserveAspectRatio='none'%3E%3Cpath d='M0,14 C18,2 44,2 64,11 C88,2 128,16 164,8 C202,1 236,15 268,6 C288,1 308,4 320,12 L320,18 C300,20 282,13 262,18 C236,11 200,21 168,15 C132,22 92,10 58,18 C32,12 14,19 0,16 Z' fill='%23f4f9ff'/%3E%3C/svg%3E");
+  opacity: 0.94;
+}
+
+body.christmas-mode .project-card:hover {
+  border-color: rgba(255, 209, 102, 0.72);
+  border-top-color: #ffffff;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 209, 102, 0.22);
+  transform: translateY(-8px) scale(1.018);
+}
+
+body.christmas-mode .project-card h3 {
+  color: #f8fbff;
+}
+
+body.christmas-mode .project-card p {
+  color: #bdd3ea;
+}
+
+body.christmas-mode .shiny-cta {
+  background: linear-gradient(135deg, rgba(230, 57, 70, 0.22), rgba(255, 209, 102, 0.14));
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  color: #ffe8a3;
+}
+
+body.christmas-mode .shiny-cta:hover {
+  background: linear-gradient(135deg, #e63946, #c1121f);
+  border-color: #ffd166;
+  color: #ffffff;
+  transform: translateX(5px);
+}
+
+/* Vintage North Pole Air Mail Postcard Contact Section */
+body.christmas-mode .contact-section {
+  position: relative;
+  max-width: 960px;
+  margin: 40px auto 80px;
+  padding: 86px 42px;
+  border-radius: 28px;
+  color: #16324f;
+  background:
+    linear-gradient(#fffaf0, #fff4df) padding-box,
+    repeating-linear-gradient(-45deg,
+      #e63946 0px,
+      #e63946 16px,
+      #fffaf0 16px,
+      #fffaf0 28px,
+      #1d7856 28px,
+      #1d7856 44px,
+      #fffaf0 44px,
+      #fffaf0 56px) border-box;
+  border: 10px solid transparent;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+body.christmas-mode .postcard-stamp {
+  display: block;
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  width: 92px;
+  height: 92px;
+  color: rgba(230, 57, 70, 0.72);
+  transform: rotate(12deg);
+  pointer-events: none;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+body.christmas-mode .contact-section p {
+  font-family: 'Mountains of Christmas', 'Space Grotesk', cursive;
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  font-weight: 700;
+  color: #1d7856;
+  margin-bottom: 18px;
+}
+
+body.christmas-mode .contact-section a {
+  color: #c1121f;
+  font-size: clamp(1.35rem, 4vw, 3.1rem);
+  word-break: break-word;
+}
+
+body.christmas-mode .contact-section a::after {
+  background: linear-gradient(90deg, #e63946, #ffd166, #1d7856);
+}
+
+body.christmas-mode .contact-section a:hover {
+  color: #1d7856;
+}
+
+/* Snowbank & Waving Snowman Footer */
+body.christmas-mode .christmas-footer-scene {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.christmas-footer-scene svg {
+  width: 100%;
+  height: clamp(95px, 12vw, 165px);
+  display: block;
+}
+
+.snowman-wave {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: snowman-arm-wave 1.8s ease-in-out infinite;
+}
+
+@keyframes snowman-arm-wave {
+
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+.snowman-scarf {
+  transform-box: fill-box;
+  transform-origin: left top;
+  animation: scarf-flutter 2.8s ease-in-out infinite;
+}
+
+@keyframes scarf-flutter {
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+body.christmas-mode footer {
+  background: #f0f7ff;
+  border-top: none;
+  color: #16324f;
+  font-weight: 600;
+  padding: 24px 20px 38px;
+}
+
+/* Interactive Full-Screen Santa Flyby & Parachuting Gifts */
+body.christmas-mode #sky-sleigh-layer {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9500;
+  overflow: hidden;
+}
+
+.sky-sleigh-runner {
+  position: fixed;
+  top: 16vh;
+  left: -580px;
+  width: min(520px, 78vw);
+  pointer-events: none;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+  animation: sleigh-fly-across 9s linear forwards;
+  z-index: 9501;
+}
+
+@keyframes sleigh-fly-across {
+  0% {
+    transform: translate(0, 32px) rotate(-3deg);
+    opacity: 0;
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  25% {
+    transform: translate(calc(25vw + 160px), -14px) rotate(-1deg);
+  }
+
+  50% {
+    transform: translate(calc(50vw + 320px), 18px) rotate(1.5deg);
+  }
+
+  75% {
+    transform: translate(calc(75vw + 480px), -20px) rotate(-2deg);
+  }
+
+  94% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(calc(100vw + 740px), -6px) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+.falling-gift {
+  position: fixed;
+  top: 0;
+  width: 58px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 9502;
+  user-select: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+  animation: gift-parachute-fall 7.5s linear forwards;
+  transition: transform 0.15s ease;
+}
+
+.falling-gift:hover {
+  transform: scale(1.18);
+}
+
+.gift-chute {
+  width: 44px;
+  height: 22px;
+  border-radius: 44px 44px 4px 4px;
+  background: repeating-linear-gradient(90deg, #e63946 0 11px, #fffdf7 11px 22px);
+  border: 1.5px solid #0f172a;
+}
+
+.gift-lines {
+  width: 24px;
+  height: 16px;
+  border-left: 1.5px solid rgba(255, 248, 214, 0.85);
+  border-right: 1.5px solid rgba(255, 248, 214, 0.85);
+  transform: perspective(20px) rotateX(18deg);
+}
+
+.gift-box-icon {
+  font-size: 2rem;
+  line-height: 1;
+  margin-top: -2px;
+  animation: gift-swing 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes gift-swing {
+  0% {
+    transform: rotate(-12deg);
+  }
+
+  100% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes gift-parachute-fall {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+
+  25% {
+    transform: translate(-22px, 24vh);
+  }
+
+  50% {
+    transform: translate(18px, 48vh);
+  }
+
+  75% {
+    transform: translate(-14px, 72vh);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(10px, 102vh);
+    opacity: 0;
+  }
+}
+
+/* Festive Gift / Status Toast Layer */
+body.christmas-mode #gift-toast-layer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10005;
+  pointer-events: none;
+}
+
+.gift-toast {
+  background: linear-gradient(135deg, #0d2240, #163a5f);
+  border: 1.5px solid #ffd166;
+  color: #fff8d6;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 209, 102, 0.28);
+  animation: toast-pop-fade 3.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  white-space: nowrap;
+}
+
+@keyframes toast-pop-fade {
+  0% {
+    transform: translateY(20px) scale(0.85);
+    opacity: 0;
+  }
+
+  12% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  84% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-14px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+/* Console Easter Egg look in Christmas Mode */
+body.christmas-mode #console-layer {
+  background: #071326;
+  color: #2ee59d;
+  border: 2px solid rgba(255, 209, 102, 0.4);
+}
+
+/* Responsive Christmas Mode */
+@media (max-width: 1023px) {
+  body.christmas-mode .hero-wrapper {
+    flex-direction: column;
+    text-align: center;
+    padding: 170px 24px 60px 24px;
+    gap: 36px;
+  }
+
+  body.christmas-mode .hero-badge-row,
+  body.christmas-mode .hero-actions,
+  body.christmas-mode .social-media {
+    justify-content: center;
+  }
+
+  body.christmas-mode .sub-heading {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  body.christmas-mode .doodle-scene {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 768px) {
+  body.christmas-mode .santa-hat-wrap {
+    top: -15px;
+    left: -14px;
+    width: 28px;
+    height: 24px;
+  }
+
+  body.christmas-mode .hero-wrapper {
+    padding: 210px 20px 56px 20px;
+  }
+
+  body.christmas-mode .contact-section {
+    margin: 30px 16px 60px;
+    padding: 78px 20px 52px;
+  }
+
+  body.christmas-mode .postcard-stamp {
+    width: 68px;
+    height: 68px;
+    top: 12px;
+    right: 12px;
+  }
+
+  body.christmas-mode .santa-sleigh-btn,
+  body.christmas-mode .track-santa-btn {
+    padding: 13px 18px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (pointer: coarse) {
+
+  body,
+  a,
+  button {
+    cursor: auto;
+  }
+
+  .cursor {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .doodle-sleigh-group,
+  .doodle-reindeer,
+  .doodle-aurora,
+  .doodle-stars,
+  .rudolph-glow,
+  .smoke-puff,
+  .santa-hat-wrap,
+  .xmas-bulb-wrap,
+  .xmas-bulb,
+  .snowman-wave,
+  .snowman-scarf,
+  .countdown-dot {
+    animation: none !important;
+  }
+}
