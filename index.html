@@ -5,41 +5,126 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Akshar Pandey | Developer</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Comic+Neue:wght@400;700&family=Bungee&family=Mountains+of+Christmas:wght@700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <script>
+    (function () {
+      var d = new Date();
+      if (d.getMonth() === 11 && d.getDate() >= 21 && d.getDate() <= 27) {
+        document.body.classList.add('christmas-event-active');
+        try {
+          if (localStorage.getItem('portfolio_xmas_' + d.getFullYear()) !== 'off') {
+            document.body.classList.add('christmas-mode');
+          }
+        } catch (e) {
+          document.body.classList.add('christmas-mode');
+        }
+      }
+    })();
+  </script>
   <div class="cursor"></div>
   <canvas id="bg-canvas"></canvas>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Interactive full-screen Santa sleigh flyby & parachuting gifts layer -->
+  <div id="sky-sleigh-layer" aria-hidden="true"></div>
+  <div id="gift-toast-layer" aria-live="polite"></div>
+
+  <div id="fun-banner" class="fun-banner">
+    <div class="fun-banner-card">
+      <div class="banner-emojis">🎪 🎈 🍭 🚀 🍕</div>
+      <h2 id="banner-title">WHY SO SERIOUS?! 🤡</h2>
+      <p id="banner-msg">Boring adult mode deactivated! Welcome to the Playground!</p>
+    </div>
+  </div>
+
   <header id="header">
     <div class="navbar">
       <div class="logo">
-        <h1>Akshar Pandey</h1>
+        <span class="santa-hat-wrap" aria-hidden="true">
+          <svg class="santa-hat-svg" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 36C12 18 24 6 40 7C50 8 56 17 57 26C52 22 44 20 38 22C34 24 31 29 30 36H12Z" fill="#e63946" />
+            <path d="M12 36C12 18 24 6 40 7C43 7.3 46 8.3 48 9.7C35 9.5 23 18 20 36H12Z" fill="#ff5a67"
+              opacity="0.55" />
+            <path d="M40 7C47 8 54 14 57 26C59 24 60 20 58 17" stroke="#c1121f" stroke-width="2"
+              stroke-linecap="round" />
+            <circle cx="57" cy="27" r="6" fill="#fffdf7" stroke="#dbeafe" stroke-width="1.2" />
+            <rect x="7" y="33" width="38" height="11" rx="5.5" fill="#fffdf7" stroke="#dbeafe" stroke-width="1.2" />
+            <path d="M11 36.5H40" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+          </svg>
+        </span>
+        <h1 id="brand-logo">Akshar Pandey</h1>
       </div>
       <ul class="nav-links" id="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="#about" id="nav-about">About</a></li>
+        <li><a href="#projects" id="nav-projects">Projects</a></li>
+        <li><a href="#contact" id="nav-contact">Contact</a></li>
         <li id="dev-mode-btn"><a href="#" onclick="event.preventDefault()">Dev Mode</a></li>
+        <li class="serious-toggle-item">
+          <button id="why-so-serious-btn" class="why-so-serious-btn" type="button" aria-label="Toggle Fun Mode">
+            <span class="btn-icon">🤡</span>
+            <span class="btn-text">Why So Serious?</span>
+          </button>
+        </li>
+        <li class="holiday-toggle-item">
+          <button id="holiday-toggle-btn" class="holiday-toggle-btn" type="button" aria-label="Toggle Christmas Theme"
+            title="Christmas Theme: ON">
+            <span id="holiday-icon">🎄</span>
+          </button>
+        </li>
+        <li class="sound-toggle-item">
+          <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="Toggle Sound Effects"
+            title="Sound Effects: ON">
+            <span id="sound-icon">🔊</span>
+          </button>
+        </li>
       </ul>
     </div>
+    <!-- Twinkling Christmas fairy lights garland under navbar -->
+    <div class="christmas-lights" id="christmas-lights" aria-hidden="true"></div>
   </header>
 
   <div class="hero-wrapper" id="about">
     <div class="hero-content">
-      <span class="hero-badge">Developer & Designer</span>
+      <div class="hero-badge-row">
+        <span class="hero-badge" id="hero-badge">Developer & Designer</span>
+        <span class="santa-countdown-pill" id="santa-countdown-pill" role="status"
+          title="Click for a North Pole status update!">
+          <span class="countdown-dot" aria-hidden="true"></span>
+          <span id="santa-countdown-text">🎄 Loading Santa Tracker...</span>
+        </span>
+      </div>
       <h1 class="big-heading" id="greetings">Good Afternoon,</h1>
-      <h2 class="hero-title">I'm Akshar Pandey</h2>
-      <p class="sub-heading">Building clean, high-performance applications and
+      <h2 class="hero-title" id="hero-title">I'm Akshar Pandey</h2>
+      <p class="sub-heading" id="hero-subtitle">Building clean, high-performance applications and
         digital experiences with a touch of magic.</p>
+      <p class="santa-status-line" id="santa-status-line" title="Click to refresh North Pole status">
+        <span aria-hidden="true">🦌</span> <span id="santa-status-text">North Pole Dispatch: Checking the Nice List
+          twice...</span>
+      </p>
 
       <div class="hero-actions">
-        <a href="#projects" class="hero-cta magnetic-btn">View My Work</a>
+        <a href="#projects" class="hero-cta magnetic-btn" id="hero-cta">View My Work</a>
+        <button type="button" class="santa-sleigh-btn magnetic-btn" id="santa-sleigh-btn"
+          title="Watch Santa and his reindeer fly across the screen!">
+          <span aria-hidden="true">🎅</span>
+          <span>Launch Santa's Sleigh!</span>
+        </button>
+        <button type="button" class="track-santa-btn" id="track-santa-btn"
+          title="Open live North Pole Santa Tracker map!">
+          <span class="track-dot" aria-hidden="true"></span>
+          <span>Track Santa</span>
+        </button>
       </div>
 
       <div class="social-media">
@@ -58,10 +143,332 @@
         </a>
       </div>
     </div>
+
+    <!-- Google Doodle-inspired Holiday Illustration (Visible in Christmas Mode) -->
+    <div class="doodle-scene" id="doodle-scene" role="button" tabindex="0"
+      aria-label="Click to launch Santa's sleigh flyby!" title="Click Santa & the Moon for a surprise! 🎅">
+      <svg class="doodle-svg" viewBox="0 0 560 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.65" />
+            <stop offset="45%" stop-color="#ffd166" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#ffd166" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="moonDisc" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fffdf2" />
+            <stop offset="70%" stop-color="#ffe8a3" />
+            <stop offset="100%" stop-color="#f4c95d" />
+          </radialGradient>
+          <linearGradient id="skyDome" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b1f3b" />
+            <stop offset="65%" stop-color="#173a61" />
+            <stop offset="100%" stop-color="#28587b" />
+          </linearGradient>
+          <linearGradient id="auroraRibbon" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#2ee59d" stop-opacity="0" />
+            <stop offset="35%" stop-color="#2ee59d" stop-opacity="0.32" />
+            <stop offset="65%" stop-color="#67d4ff" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="snowHillFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#cde2f5" />
+            <stop offset="100%" stop-color="#8eb2d4" />
+          </linearGradient>
+          <linearGradient id="snowHillNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#d8e9fa" />
+          </linearGradient>
+          <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff4d5a" />
+            <stop offset="100%" stop-color="#a41623" />
+          </linearGradient>
+          <linearGradient id="goldRunner" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffe599" />
+            <stop offset="50%" stop-color="#f4b942" />
+            <stop offset="100%" stop-color="#ffd166" />
+          </linearGradient>
+          <radialGradient id="rudolphNose" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff758f" />
+            <stop offset="55%" stop-color="#ff2a4b" />
+            <stop offset="100%" stop-color="#ff2a4b" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="windowWarm" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#fff3b0" />
+            <stop offset="100%" stop-color="#f59e0b" />
+          </radialGradient>
+          <clipPath id="globeClip">
+            <rect x="18" y="18" width="524" height="404" rx="44" />
+          </clipPath>
+        </defs>
+
+        <!-- Cozy frosted outer frame -->
+        <rect x="14" y="14" width="532" height="412" rx="48" fill="rgba(255,255,255,0.06)"
+          stroke="rgba(255,233,173,0.45)" stroke-width="2.5" />
+
+        <g clip-path="url(#globeClip)">
+          <!-- Twilight sky -->
+          <rect x="18" y="18" width="524" height="404" fill="url(#skyDome)" />
+
+          <!-- Soft aurora swirl -->
+          <path class="doodle-aurora"
+            d="M-20 128 C110 70, 230 165, 365 92 C445 48, 520 100, 590 78 L590 148 C495 162, 415 110, 325 152 C205 208, 100 132, -20 175 Z"
+            fill="url(#auroraRibbon)" />
+
+          <!-- Twinkling stars -->
+          <g class="doodle-stars">
+            <circle cx="80" cy="64" r="2.2" fill="#fff7d6" />
+            <circle cx="152" cy="96" r="1.6" fill="#ffffff" />
+            <circle cx="212" cy="52" r="2" fill="#ffe599" />
+            <circle cx="304" cy="46" r="1.8" fill="#ffffff" />
+            <circle cx="468" cy="70" r="2.4" fill="#fff3b0" />
+            <circle cx="502" cy="148" r="1.7" fill="#dbeafe" />
+            <circle cx="64" cy="178" r="1.8" fill="#ffe599" />
+            <circle cx="192" cy="158" r="1.5" fill="#ffffff" />
+            <circle cx="430" cy="186" r="2" fill="#fff3b0" />
+            <path d="M118 76 L120.5 83 L127.5 85.5 L120.5 88 L118 95 L115.5 88 L108.5 85.5 L115.5 83 Z"
+              fill="#fff3b0" />
+            <path d="M482 104 L484 109.5 L489.5 111.5 L484 113.5 L482 119 L480 113.5 L474.5 111.5 L480 109.5 Z"
+              fill="#ffffff" />
+            <path d="M276 82 L277.8 86.5 L282.3 88.3 L277.8 90.1 L276 94.6 L274.2 90.1 L269.7 88.3 L274.2 86.5 Z"
+              fill="#ffd166" />
+          </g>
+
+          <!-- Warm glowing Full Moon -->
+          <circle cx="390" cy="138" r="118" fill="url(#moonGlow)" />
+          <circle cx="390" cy="138" r="64" fill="url(#moonDisc)" />
+          <circle cx="370" cy="122" r="10" fill="#e9b949" opacity="0.28" />
+          <circle cx="412" cy="156" r="13" fill="#e9b949" opacity="0.22" />
+          <circle cx="410" cy="116" r="6" fill="#e9b949" opacity="0.26" />
+          <circle cx="366" cy="158" r="7" fill="#e9b949" opacity="0.18" />
+
+          <!-- Flying Santa & Reindeer Hero Vignette -->
+          <g class="doodle-sleigh-group">
+            <!-- Stardust trail behind sleigh -->
+            <path d="M28 214 Q95 224 148 192" stroke="#ffd166" stroke-width="3" stroke-dasharray="4 7"
+              stroke-linecap="round" opacity="0.8" />
+            <path d="M48 228 Q106 236 154 206" stroke="#fffdf2" stroke-width="2" stroke-dasharray="2 9"
+              stroke-linecap="round" opacity="0.65" />
+
+            <!-- Gold harness reins -->
+            <path d="M204 166 Q248 178 312 152 Q352 142 390 135 Q428 128 468 119" stroke="#ffd166" stroke-width="1.8"
+              fill="none" stroke-linecap="round" />
+
+            <!-- Sleigh + Santa + Presents -->
+            <g transform="translate(106, 134)">
+              <!-- Gift stack in sleigh -->
+              <rect x="24" y="20" width="22" height="20" rx="3" fill="#2ee59d" stroke="#0f172a" stroke-width="1.2" />
+              <path d="M35 20V40M24 30H46" stroke="#ffd166" stroke-width="2.5" />
+              <rect x="14" y="28" width="19" height="16" rx="2.5" fill="#ffd166" stroke="#0f172a" stroke-width="1.2" />
+              <path d="M23.5 28V44" stroke="#e63946" stroke-width="2.5" />
+              <rect x="34" y="10" width="16" height="14" rx="2.5" fill="#67d4ff" stroke="#0f172a" stroke-width="1.2"
+                transform="rotate(-10 42 17)" />
+              <path d="M42 10V24" stroke="#ff5a67" stroke-width="2" transform="rotate(-10 42 17)" />
+              <!-- Brown sack -->
+              <ellipse cx="42" cy="36" rx="14" ry="12" fill="#b5651d" />
+              <!-- Santa body -->
+              <ellipse cx="69" cy="34" rx="13" ry="14" fill="#e63946" />
+              <rect x="57" y="34" width="24" height="5" rx="2" fill="#1f2937" />
+              <rect x="66" y="33.5" width="6" height="6" rx="1" fill="#ffd166" />
+              <!-- Santa waving arm -->
+              <path d="M60 28 C52 22, 48 16, 46 11" stroke="#e63946" stroke-width="7" stroke-linecap="round" />
+              <circle cx="45" cy="10" r="4" fill="#fffdf7" />
+              <!-- Santa head & beard -->
+              <circle cx="71" cy="19" r="9.5" fill="#fbd1b7" />
+              <path d="M62 21 C62 32, 81 33, 81 21 C76 23, 68 23, 62 21 Z" fill="#fffdf7" />
+              <circle cx="75" cy="17.5" r="1.4" fill="#1f2937" />
+              <circle cx="79" cy="19.5" r="2.2" fill="#f08080" opacity="0.65" />
+              <!-- Santa hat -->
+              <path d="M62 15 C64 3, 76 1, 80 12 Z" fill="#e63946" />
+              <path d="M63 14 C57 12, 53 15, 51 19" stroke="#e63946" stroke-width="5.5" stroke-linecap="round" />
+              <circle cx="50" cy="20" r="3.4" fill="#fffdf7" />
+              <rect x="61" y="13" width="20" height="4.5" rx="2.2" fill="#fffdf7" />
+              <!-- Sleigh body -->
+              <path
+                d="M8 38 C10 56, 22 61, 44 61 L82 61 C95 61, 102 52, 101 38 C98 40, 91 40, 86 35 L78 44 L18 44 C15 39, 13 33, 8 38 Z"
+                fill="url(#sleighRed)" stroke="#7a0b15" stroke-width="1.5" />
+              <path d="M10 42 C20 42, 24 46, 36 46 L78 46 C86 46, 92 40, 98 37" stroke="#ffd166" stroke-width="2.5"
+                stroke-linecap="round" />
+              <!-- Gold sleigh runner -->
+              <path d="M4 67 L84 67 C98 67, 108 58, 108 46 C108 42, 104 40, 101 43" stroke="url(#goldRunner)"
+                stroke-width="4" stroke-linecap="round" fill="none" />
+              <path d="M26 60 L22 67 M68 60 L72 67" stroke="#f4b942" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Back Reindeer -->
+            <g class="doodle-reindeer r1" transform="translate(268, 134)">
+              <!-- Legs leaping -->
+              <path d="M16 32 L4 44 M20 34 L12 46 M38 30 L50 38 M42 32 L54 44" stroke="#7c4a26" stroke-width="4"
+                stroke-linecap="round" />
+              <!-- Body -->
+              <ellipse cx="29" cy="26" rx="18" ry="10.5" fill="#9c6239" transform="rotate(-12 29 26)" />
+              <ellipse cx="30" cy="30" rx="11" ry="5" fill="#d7a87e" opacity="0.65" transform="rotate(-12 30 30)" />
+              <!-- Tail -->
+              <circle cx="10" cy="25" r="3.5" fill="#fffdf7" />
+              <!-- Neck & Head -->
+              <path d="M40 20 L48 6 L59 8 L58 15 L47 22 Z" fill="#9c6239" />
+              <ellipse cx="55" cy="9" rx="8" ry="5.5" fill="#9c6239" transform="rotate(-8 55 9)" />
+              <!-- Antlers -->
+              <path d="M51 5 L47 -6 M48 -1 L42 -3 M53 4 L55 -7 M54 -2 L60 -4" stroke="#5c361a" stroke-width="2.2"
+                stroke-linecap="round" />
+              <!-- Red collar & bell -->
+              <path d="M42 15 Q47 19 52 17" stroke="#e63946" stroke-width="3" fill="none" stroke-linecap="round" />
+              <circle cx="48" cy="20" r="2.2" fill="#ffd166" />
+              <circle cx="57" cy="8" r="1.2" fill="#1f2937" />
+              <circle cx="62" cy="9.5" r="1.9" fill="#2c1d11" />
+            </g>
+
+            <!-- Mid Reindeer -->
+            <g class="doodle-reindeer r2" transform="translate(344, 118)">
+              <path d="M16 32 L4 42 M20 34 L10 47 M38 30 L52 36 M42 32 L56 42" stroke="#6f4020" stroke-width="4"
+                stroke-linecap="round" />
+              <ellipse cx="29" cy="26" rx="18" ry="10.5" fill="#8b552e" transform="rotate(-15 29 26)" />
+              <ellipse cx="30" cy="30" rx="11" ry="5" fill="#d7a87e" opacity="0.6" transform="rotate(-15 30 30)" />
+              <circle cx="10" cy="25" r="3.5" fill="#fffdf7" />
+              <path d="M40 20 L48 6 L59 8 L58 15 L47 22 Z" fill="#8b552e" />
+              <ellipse cx="55" cy="9" rx="8" ry="5.5" fill="#8b552e" transform="rotate(-10 55 9)" />
+              <path d="M51 5 L46 -6 M48 -1 L42 -3 M53 4 L55 -8 M54 -2 L60 -4" stroke="#4d2b13" stroke-width="2.2"
+                stroke-linecap="round" />
+              <path d="M42 15 Q47 19 52 17" stroke="#e63946" stroke-width="3" fill="none" stroke-linecap="round" />
+              <circle cx="48" cy="20" r="2.2" fill="#ffd166" />
+              <circle cx="57" cy="8" r="1.2" fill="#1f2937" />
+              <circle cx="62" cy="9.5" r="1.9" fill="#2c1d11" />
+            </g>
+
+            <!-- Lead Reindeer: RUDOLPH with glowing red nose! -->
+            <g class="doodle-reindeer r3" transform="translate(422, 102)">
+              <path d="M16 32 L3 42 M20 34 L12 46 M38 30 L52 36 M42 32 L56 42" stroke="#7c4a26" stroke-width="4"
+                stroke-linecap="round" />
+              <ellipse cx="29" cy="26" rx="19" ry="11" fill="#a8683a" transform="rotate(-14 29 26)" />
+              <ellipse cx="30" cy="30" rx="11.5" ry="5" fill="#e6be98" opacity="0.65" transform="rotate(-14 30 30)" />
+              <circle cx="9" cy="25" r="3.8" fill="#fffdf7" />
+              <path d="M40 20 L48 5 L60 7 L59 15 L47 22 Z" fill="#a8683a" />
+              <ellipse cx="56" cy="8.5" rx="8.5" ry="5.8" fill="#a8683a" transform="rotate(-10 56 8.5)" />
+              <path d="M51 4 L46 -8 M48 -2 L42 -4 M54 3 L56 -9 M55 -2 L61 -5" stroke="#5c361a" stroke-width="2.3"
+                stroke-linecap="round" />
+              <path d="M42 15 Q47 19 52 17" stroke="#2ee59d" stroke-width="3.2" fill="none" stroke-linecap="round" />
+              <circle cx="48" cy="20" r="2.4" fill="#ffd166" />
+              <circle cx="57" cy="7.5" r="1.4" fill="#1f2937" />
+              <!-- Rudolph's magical glowing nose! -->
+              <circle class="rudolph-glow" cx="65" cy="9.5" r="12" fill="url(#rudolphNose)" />
+              <circle cx="65" cy="9.5" r="3.2" fill="#ff2a4b" />
+              <circle cx="64.1" cy="8.6" r="1" fill="#ffd6de" />
+            </g>
+          </g>
+
+          <!-- Distant snowy mountain range -->
+          <path d="M18 320 L110 236 L195 294 L290 220 L398 298 L480 246 L542 300 L542 422 L18 422 Z" fill="#23486e"
+            opacity="0.65" />
+          <path d="M18 336 C125 276, 250 326, 360 288 C445 258, 505 292, 542 284 L542 422 L18 422 Z"
+            fill="url(#snowHillFar)" />
+
+          <!-- Distant pine trees -->
+          <g fill="#1b4332">
+            <polygon points="82,300 66,338 98,338" />
+            <polygon points="82,286 70,316 94,316" />
+            <polygon points="116,294 100,336 132,336" />
+            <polygon points="116,278 104,310 128,310" />
+            <polygon points="444,284 426,332 462,332" />
+            <polygon points="444,266 431,302 457,302" />
+            <polygon points="486,296 468,342 504,342" />
+            <polygon points="486,280 473,314 499,314" />
+          </g>
+
+          <!-- Cozy North Pole Cabin -->
+          <g transform="translate(260, 266)">
+            <!-- Chimney & smoke puffs -->
+            <rect x="64" y="-8" width="14" height="24" rx="2" fill="#8b3a3a" />
+            <rect x="62" y="-10" width="18" height="5" rx="2" fill="#ffffff" />
+            <circle class="smoke-puff s1" cx="71" cy="-20" r="6" fill="#ffffff" opacity="0.55" />
+            <circle class="smoke-puff s2" cx="77" cy="-32" r="8" fill="#ffffff" opacity="0.38" />
+            <circle class="smoke-puff s3" cx="85" cy="-46" r="10" fill="#ffffff" opacity="0.22" />
+            <!-- Cabin walls -->
+            <rect x="10" y="26" width="84" height="48" rx="4" fill="#9c4221" />
+            <path d="M10 38H94M10 50H94M10 62H94" stroke="#7b341e" stroke-width="1.5" opacity="0.6" />
+            <!-- Warm glowing windows -->
+            <rect x="22" y="36" width="18" height="18" rx="3" fill="url(#windowWarm)" stroke="#4a2511"
+              stroke-width="2" />
+            <path d="M31 36V54M22 45H40" stroke="#4a2511" stroke-width="1.6" />
+            <rect x="64" y="36" width="18" height="18" rx="3" fill="url(#windowWarm)" stroke="#4a2511"
+              stroke-width="2" />
+            <path d="M73 36V54M64 45H82" stroke="#4a2511" stroke-width="1.6" />
+            <!-- Door & wreath -->
+            <rect x="44" y="44" width="16" height="30" rx="2" fill="#5c2d16" />
+            <circle cx="57" cy="60" r="1.5" fill="#ffd166" />
+            <circle cx="52" cy="52" r="3.6" fill="none" stroke="#2ee59d" stroke-width="2" />
+            <circle cx="52" cy="49" r="1" fill="#e63946" />
+            <!-- Snowy roof -->
+            <path d="M0 30 L52 -4 L104 30 Z" fill="#6b2c1a" />
+            <path
+              d="M-4 31 L52 -7 L108 31 C100 35, 92 31, 86 35 C78 30, 68 35, 58 29 C48 34, 38 29, 28 34 C18 29, 8 34, -4 31 Z"
+              fill="#ffffff" />
+          </g>
+
+          <!-- Foreground bright snowy drift -->
+          <path d="M18 358 C120 318, 222 362, 338 334 C420 314, 495 344, 542 330 L542 422 L18 422 Z"
+            fill="url(#snowHillNear)" />
+
+          <!-- Decorated mini Christmas tree on left foreground -->
+          <g transform="translate(152, 290)">
+            <rect x="24" y="64" width="10" height="16" rx="2" fill="#6c3d1e" />
+            <polygon points="29,6 4,66 54,66" fill="#1e6045" />
+            <polygon points="29,6 10,46 48,46" fill="#257554" />
+            <polygon points="29,6 16,28 42,28" fill="#2f8f67" />
+            <!-- Snow tufts -->
+            <path d="M29 6 L19 25 Q29 29 39 25 Z" fill="#ffffff" opacity="0.2" />
+            <!-- Star topper -->
+            <path d="M29 -4 L31.6 2 L38 2.8 L33 7 L34.4 13 L29 9.7 L23.6 13 L25 7 L20 2.8 L26.4 2 Z" fill="#ffd166" />
+            <!-- Ornaments -->
+            <circle cx="23" cy="36" r="3" fill="#ff4d5a" />
+            <circle cx="35" cy="40" r="3" fill="#ffd166" />
+            <circle cx="19" cy="54" r="3.2" fill="#67d4ff" />
+            <circle cx="30" cy="52" r="3.2" fill="#ff4d5a" />
+            <circle cx="40" cy="56" r="3" fill="#ffd166" />
+          </g>
+
+          <!-- North Pole peppermint signpost -->
+          <g transform="translate(402, 300)">
+            <rect x="10" y="14" width="7" height="58" rx="3" fill="#ffffff" />
+            <path d="M10 22 L17 17 M10 34 L17 29 M10 46 L17 41 M10 58 L17 53" stroke="#e63946" stroke-width="3" />
+            <circle cx="13.5" cy="11" r="6" fill="#ffd166" />
+            <path d="M-12 24 L36 24 L42 31 L36 38 L-12 38 Z" fill="#e63946" />
+            <text x="14" y="34" font-family="Space Grotesk, sans-serif" font-size="8.5" font-weight="700" fill="#ffffff"
+              text-anchor="middle">NORTH POLE</text>
+          </g>
+
+          <!-- Wrapped gifts nestled in the snow -->
+          <g transform="translate(216, 356)">
+            <rect x="0" y="6" width="22" height="18" rx="3" fill="#e63946" />
+            <path d="M11 6V24M0 15H22" stroke="#ffd166" stroke-width="3" />
+            <rect x="26" y="12" width="18" height="14" rx="2.5" fill="#2ee59d" />
+            <path d="M35 12V26M26 19H44" stroke="#ffffff" stroke-width="2.5" />
+          </g>
+
+          <!-- Gentle caption badge inside doodle -->
+          <g transform="translate(38, 374)">
+            <rect x="0" y="0" width="166" height="30" rx="15" fill="rgba(11, 31, 59, 0.72)"
+              stroke="rgba(255, 209, 102, 0.55)" stroke-width="1.2" />
+            <text x="83" y="19" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="600"
+              fill="#fff8d6" text-anchor="middle">✨ Tap Santa for a Flyby!</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Seamless Winter Horizon Divider (Visible in Christmas Mode) -->
+  <div class="christmas-horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,78 C220,24 440,112 720,62 C980,16 1220,96 1440,48 L1440,120 L0,120 Z" fill="rgba(205,226,245,0.12)" />
+      <path d="M0,92 C260,48 520,122 820,76 C1080,38 1280,104 1440,72 L1440,120 L0,120 Z"
+        fill="rgba(238,246,255,0.22)" />
+      <path d="M0,104 C280,76 540,124 840,94 C1120,66 1300,112 1440,92 L1440,120 L0,120 Z" fill="#091729" />
+      <path d="M0,104 C280,76 540,124 840,94 C1120,66 1300,112 1440,92" fill="none" stroke="rgba(255,255,255,0.6)"
+        stroke-width="3" />
+    </svg>
   </div>
 
   <section id="projects">
-    <h2 class="section-title">Selected Works</h2>
+    <h2 class="section-title" id="projects-title">Selected Works</h2>
     <div class="projects-container">
       <div class="project-card">
         <h3>Policy</h3>
@@ -1017,12 +1424,255 @@
   </section>
 
   <section id="contact" class="contact-section">
-    <p>Let's work together.</p>
-    <a href="mailto:akshar.nanu@gmail.com">akshar.nanu@gmail.com</a>
+    <div class="postcard-stamp" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 3" />
+        <circle cx="50" cy="50" r="34" stroke="currentColor" stroke-width="1.5" />
+        <text x="50" y="38" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor">NORTH POLE</text>
+        <text x="50" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">DEC 24</text>
+        <text x="50" y="68" text-anchor="middle" font-size="8" font-weight="600" fill="currentColor">AIR MAIL ✈</text>
+      </svg>
+    </div>
+    <p id="contact-text">Let's work together.</p>
+    <a href="mailto:akshar.nanu@gmail.com" id="contact-link">akshar.nanu@gmail.com</a>
   </section>
 
+  <!-- Interactive Google Santa Tracker-inspired Modal (Visible in Christmas Mode) -->
+  <div id="santa-tracker-modal" class="santa-tracker-modal" role="dialog" aria-modal="true"
+    aria-labelledby="tracker-modal-title" aria-hidden="true">
+    <div class="tracker-backdrop" id="tracker-backdrop"></div>
+    <div class="tracker-card">
+      <div class="tracker-header">
+        <div class="tracker-heading">
+          <span class="tracker-live-pill" id="tracker-live-pill">
+            <span class="track-dot" aria-hidden="true"></span>
+            <span id="tracker-mode-label">NORTH POLE RADAR</span>
+          </span>
+          <h3 id="tracker-modal-title">Santa Tracker 🎅</h3>
+        </div>
+        <button type="button" class="tracker-close-btn" id="tracker-close-btn"
+          aria-label="Close Santa Tracker">×</button>
+      </div>
+
+      <div class="tracker-map-wrap">
+        <svg id="santa-map-svg" class="santa-map-svg" viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg"
+          role="img" aria-label="World map tracking Santa's sleigh route">
+          <defs>
+            <radialGradient id="oceanGlow" cx="50%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#173e68" />
+              <stop offset="60%" stop-color="#0b2340" />
+              <stop offset="100%" stop-color="#061428" />
+            </radialGradient>
+            <radialGradient id="santaRadarPulse" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff4d5a" stop-opacity="0.75" />
+              <stop offset="100%" stop-color="#ff4d5a" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="iceCap" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f2f8ff" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#cfe4f7" stop-opacity="0.18" />
+            </linearGradient>
+          </defs>
+
+          <!-- Ocean backdrop -->
+          <rect x="0" y="0" width="900" height="420" rx="18" fill="url(#oceanGlow)" />
+
+          <!-- Subtle lat/long radar grid -->
+          <g stroke="rgba(148, 197, 255, 0.12)" stroke-width="1">
+            <line x1="0" y1="84" x2="900" y2="84" />
+            <line x1="0" y1="168" x2="900" y2="168" />
+            <line x1="0" y1="252" x2="900" y2="252" />
+            <line x1="0" y1="336" x2="900" y2="336" />
+            <line x1="150" y1="0" x2="150" y2="420" />
+            <line x1="300" y1="0" x2="300" y2="420" />
+            <line x1="450" y1="0" x2="450" y2="420" />
+            <line x1="600" y1="0" x2="600" y2="420" />
+            <line x1="750" y1="0" x2="750" y2="420" />
+          </g>
+
+          <!-- Polar ice cap ribbon -->
+          <path d="M0,0 L900,0 L900,32 C760,46 620,26 450,38 C280,48 135,28 0,36 Z" fill="url(#iceCap)" />
+
+          <!-- Stylized winter continents aligned to lon/lat projection -->
+          <g fill="#1d5b4c" stroke="rgba(207, 250, 229, 0.28)" stroke-width="1.2" stroke-linejoin="round">
+            <!-- North America -->
+            <path
+              d="M72,72 L126,56 L194,54 L256,68 L286,96 L278,132 L254,158 L234,186 L216,204 L208,228 L190,224 L176,198 L152,184 L132,162 L122,130 L96,112 L68,94 Z" />
+            <!-- Greenland -->
+            <path d="M324,36 L380,28 L402,52 L378,76 L342,74 L322,58 Z" fill="#d8ecfa"
+              stroke="rgba(255,255,255,0.45)" />
+            <!-- South America -->
+            <path
+              d="M244,230 L282,226 L326,252 L356,286 L348,324 L324,358 L298,392 L278,386 L272,344 L254,296 L236,262 Z" />
+            <!-- Europe -->
+            <path d="M430,118 L434,90 L460,68 L504,58 L534,76 L526,110 L504,132 L478,144 L446,142 Z" />
+            <!-- UK -->
+            <path d="M442,98 L454,94 L456,112 L444,114 Z" />
+            <!-- Africa -->
+            <path
+              d="M424,160 L468,148 L516,154 L548,184 L568,222 L554,264 L530,308 L502,342 L474,336 L462,288 L438,242 L416,204 Z" />
+            <!-- Asia -->
+            <path
+              d="M524,78 L588,52 L674,48 L764,62 L826,88 L814,126 L776,154 L744,194 L718,244 L696,238 L684,200 L656,184 L636,208 L618,176 L586,192 L552,184 L532,148 L522,114 Z" />
+            <!-- Japan -->
+            <path d="M792,134 L806,142 L804,162 L790,158 Z" />
+            <!-- Australia -->
+            <path d="M742,300 L788,288 L830,302 L842,336 L822,362 L778,360 L744,338 Z" />
+            <!-- Hawaii marker island -->
+            <circle cx="56" cy="192" r="4" />
+          </g>
+
+          <!-- Planned flight route (rendered dynamically by JS) -->
+          <path id="santa-route-bg" d="" fill="none" stroke="rgba(255, 209, 102, 0.25)" stroke-width="2.2"
+            stroke-dasharray="6 6" />
+          <path id="santa-route-active" d="" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Live ISS orbital position ping (api.wheretheiss.at) -->
+          <g id="santa-map-iss"></g>
+
+          <!-- City markers container -->
+          <g id="santa-map-stops"></g>
+
+          <!-- Santa live radar marker -->
+          <g id="santa-map-marker" transform="translate(450, 25)">
+            <circle class="tracker-marker-ring" r="24" fill="url(#santaRadarPulse)" />
+            <circle r="13" fill="#e63946" stroke="#fff8d6" stroke-width="2" />
+            <text y="5" text-anchor="middle" font-size="14">🎅</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="tracker-stats">
+        <div class="tracker-stat-box">
+          <span class="tracker-stat-label">Current Location</span>
+          <strong id="tracker-location">Connecting...</strong>
+          <small id="tracker-coords" class="tracker-stat-sub">Fetching live coordinates</small>
+        </div>
+        <div class="tracker-stat-box">
+          <span class="tracker-stat-label">Next Stop</span>
+          <strong id="tracker-next-stop">--</strong>
+          <small id="tracker-eta" class="tracker-stat-sub">Awaiting route feed</small>
+        </div>
+        <div class="tracker-stat-box">
+          <span class="tracker-stat-label">Presents Delivered</span>
+          <strong id="tracker-gifts">--</strong>
+          <small id="tracker-gifts-sub" class="tracker-stat-sub">Google Santa API</small>
+        </div>
+        <div class="tracker-stat-box">
+          <span class="tracker-stat-label" id="tracker-weather-label">Weather @ Santa</span>
+          <strong id="tracker-weather">--</strong>
+          <small id="tracker-weather-sub" class="tracker-stat-sub">Open-Meteo live</small>
+        </div>
+      </div>
+
+      <!-- Real-time status per external data source -->
+      <div class="tracker-feeds" aria-label="Live data feed statuses">
+        <span class="feed-pill" id="feed-google"
+          title="Google Santa Tracker API (santa-api.appspot.com + Firebase route)">
+          <span class="feed-dot"></span>
+          <span>Google Santa: <em id="feed-google-status">Checking…</em></span>
+        </span>
+        <span class="feed-pill" id="feed-weather" title="Open-Meteo real-time weather at Santa's coordinates">
+          <span class="feed-dot"></span>
+          <span>Open-Meteo: <em id="feed-weather-status">Checking…</em></span>
+        </span>
+        <span class="feed-pill" id="feed-iss" title="Where The ISS At? live orbital satellite position">
+          <span class="feed-dot"></span>
+          <span>ISS Radar: <em id="feed-iss-status">Checking…</em></span>
+        </span>
+        <span class="feed-pill" id="feed-aurora" title="NOAA SWPC live planetary K-index (Aurora Borealis)">
+          <span class="feed-dot"></span>
+          <span>NOAA Aurora: <em id="feed-aurora-status">Checking…</em></span>
+        </span>
+      </div>
+
+      <div class="tracker-actions">
+          <button type="button" class="tracker-refresh-btn" id="tracker-refresh-btn">
+            <span>↻ Refresh Live Feeds</span>
+          </button>
+          <button type="button" class="tracker-flyby-btn" id="tracker-flyby-btn">
+            <span>🎅 Fly Over My Screen</span>
+          </button>
+          <span class="tracker-updated" id="tracker-updated">Last sync: --</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cozy Snowbank & Waving Snowman Footer Scene (Visible in Christmas Mode) -->
+  <div class="christmas-footer-scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <!-- Distant snowdrift -->
+      <path d="M0,110 C240,68 480,128 740,88 C1020,46 1240,116 1440,82 L1440,160 L0,160 Z" fill="#cfe4f7"
+        opacity="0.2" />
+      <!-- Pine tree left -->
+      <g transform="translate(150, 26)">
+        <rect x="30" y="76" width="10" height="24" rx="2" fill="#5c361a" />
+        <polygon points="35,4 4,80 66,80" fill="#1b5e43" />
+        <polygon points="35,4 12,56 58,56" fill="#237554" />
+        <polygon points="35,4 20,32 50,32" fill="#2e9168" />
+        <circle cx="24" cy="48" r="3.2" fill="#ff4d5a" />
+        <circle cx="44" cy="52" r="3.2" fill="#ffd166" />
+        <circle cx="30" cy="68" r="3.4" fill="#67d4ff" />
+        <circle cx="46" cy="70" r="3" fill="#ff4d5a" />
+        <path d="M35 -4 L37 1.5 L43 2 L38.5 5.8 L39.8 11.5 L35 8.5 L30.2 11.5 L31.5 5.8 L27 2 L33 1.5 Z"
+          fill="#ffd166" />
+      </g>
+      <!-- Pine tree right -->
+      <g transform="translate(1200, 38)">
+        <rect x="24" y="66" width="9" height="20" rx="2" fill="#5c361a" />
+        <polygon points="28.5,6 2,70 55,70" fill="#184d38" />
+        <polygon points="28.5,6 10,48 47,48" fill="#22694d" />
+        <circle cx="20" cy="46" r="2.8" fill="#ffd166" />
+        <circle cx="36" cy="52" r="2.8" fill="#ff4d5a" />
+        <circle cx="28" cy="60" r="2.8" fill="#67d4ff" />
+      </g>
+      <!-- Cheerful Snowman waving! -->
+      <g transform="translate(1065, 22)">
+        <!-- Left arm -->
+        <path d="M22 68 L2 52 M8 57 L4 48" stroke="#6c3d1e" stroke-width="3.5" stroke-linecap="round" />
+        <!-- Right arm waving -->
+        <g class="snowman-wave">
+          <path d="M62 68 L84 48 M78 53 L88 50" stroke="#6c3d1e" stroke-width="3.5" stroke-linecap="round" />
+        </g>
+        <!-- Snowballs -->
+        <circle cx="42" cy="96" r="26" fill="#ffffff" stroke="#dbeafe" stroke-width="2" />
+        <circle cx="42" cy="64" r="20" fill="#ffffff" stroke="#dbeafe" stroke-width="2" />
+        <!-- Coal buttons -->
+        <circle cx="42" cy="60" r="2.6" fill="#1e293b" />
+        <circle cx="42" cy="70" r="2.6" fill="#1e293b" />
+        <circle cx="42" cy="84" r="2.6" fill="#1e293b" />
+        <!-- Head -->
+        <circle cx="42" cy="36" r="15" fill="#ffffff" stroke="#dbeafe" stroke-width="2" />
+        <!-- Eyes & carrot nose -->
+        <circle cx="37" cy="33" r="2" fill="#1e293b" />
+        <circle cx="47" cy="33" r="2" fill="#1e293b" />
+        <polygon points="42,36 59,39 42,42" fill="#ff7b00" />
+        <!-- Smile -->
+        <path d="M35 43 Q42 48 49 43" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" fill="none" />
+        <!-- Cozy Scarf -->
+        <rect x="27" y="47" width="30" height="8" rx="4" fill="#e63946" />
+        <path class="snowman-scarf" d="M48 52 L56 72 L47 75 L41 53 Z" fill="#e63946" />
+        <path d="M44 58H51 M46 65H54" stroke="#fff8d6" stroke-width="2" />
+        <!-- Top hat -->
+        <rect x="26" y="20" width="32" height="5" rx="2.5" fill="#1e293b" />
+        <rect x="31" y="4" width="22" height="17" rx="3" fill="#1e293b" />
+        <rect x="31" y="15" width="22" height="4" fill="#e63946" />
+      </g>
+      <!-- Cozy glowing wrapped gifts by left pine -->
+      <g transform="translate(238, 94)">
+        <rect x="0" y="6" width="26" height="22" rx="3" fill="#e63946" />
+        <path d="M13 6V28M0 17H26" stroke="#ffd166" stroke-width="3.2" />
+        <rect x="30" y="12" width="20" height="16" rx="2.5" fill="#ffd166" />
+        <path d="M40 12V28M30 20H50" stroke="#e63946" stroke-width="2.8" />
+      </g>
+      <!-- Foreground white snowdrift -->
+      <path d="M0,126 C260,88 540,142 840,108 C1100,78 1280,126 1440,106 L1440,160 L0,160 Z" fill="#f0f7ff" />
+      <path d="M0,126 C260,88 540,142 840,108 C1100,78 1280,126 1440,106" fill="none" stroke="#ffffff"
+        stroke-width="4" />
+    </svg>
+  </div>
+
   <footer>
-    <p>© <span id="year">2026</span> Akshar Pandey. All rights reserved.</p>
+    <p id="footer-text">© <span id="year">2026</span> Akshar Pandey. All rights reserved.</p>
   </footer>
 
   <div id="console-layer" class="hidden-console">

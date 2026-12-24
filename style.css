@@ -47,7 +47,18 @@ button {
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Foreground Parallax Snow Layer */
+#snow-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9400;
   pointer-events: none;
 }
 
@@ -557,3 +568,2103 @@ footer {
   margin-bottom: 12px;
   box-shadow: 0 0 10px rgba(255, 183, 3, 0.15);
 }
+
+/* ===================================================
+   WHY SO SERIOUS? BUTTON & FUN MODE STYLES
+   =================================================== */
+
+/* Confetti Layer */
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9998;
+  pointer-events: none;
+}
+
+/* Why So Serious? Button (Serious Mode Default) */
+.why-so-serious-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 0, 110, 0.22), rgba(131, 56, 236, 0.25));
+  border: 1.5px solid rgba(255, 0, 110, 0.6);
+  box-shadow: 0 0 18px rgba(255, 0, 110, 0.35), inset 0 0 10px rgba(131, 56, 236, 0.2);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  user-select: none;
+  outline: none;
+}
+
+.why-so-serious-btn:hover {
+  transform: translateY(-2px) scale(1.06);
+  background: linear-gradient(135deg, rgba(255, 0, 110, 0.4), rgba(131, 56, 236, 0.45));
+  border-color: #ff006e;
+  box-shadow: 0 0 28px rgba(255, 0, 110, 0.7), inset 0 0 14px rgba(255, 0, 110, 0.4);
+}
+
+.why-so-serious-btn .btn-icon {
+  font-size: 1.2rem;
+  display: inline-block;
+  animation: clown-wiggle 3s infinite ease-in-out;
+}
+
+@keyframes clown-wiggle {
+
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  15% {
+    transform: rotate(-16deg) scale(1.2);
+  }
+
+  30% {
+    transform: rotate(16deg) scale(1.2);
+  }
+
+  45% {
+    transform: rotate(-8deg) scale(1.1);
+  }
+
+  60% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* Sound Toggle Button */
+.sound-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: all 0.2s ease;
+  outline: none;
+  user-select: none;
+}
+
+.sound-toggle-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  transform: scale(1.12);
+  box-shadow: 0 0 12px rgba(100, 200, 255, 0.3);
+}
+
+/* Fun Mode Big Announcement Banner */
+.fun-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10002;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.fun-banner.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.fun-banner-card {
+  background: #ffd166;
+  border: 5px solid #001858;
+  border-radius: 32px;
+  padding: 40px 50px;
+  text-align: center;
+  box-shadow: 14px 14px 0px #001858;
+  transform: scale(0.4) rotate(-8deg);
+  transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  max-width: 90vw;
+}
+
+.fun-banner.show .fun-banner-card {
+  transform: scale(1) rotate(0deg);
+}
+
+.banner-emojis {
+  font-size: 2.8rem;
+  margin-bottom: 12px;
+  letter-spacing: 6px;
+  animation: banner-emoji-bounce 0.8s infinite alternate ease-in-out;
+}
+
+@keyframes banner-emoji-bounce {
+  0% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(-8px);
+  }
+}
+
+.fun-banner-card h2 {
+  font-family: 'Fredoka', 'Comic Neue', cursive, sans-serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #ff006e;
+  font-weight: 700;
+  margin-bottom: 12px;
+  text-shadow: 3px 3px 0px #001858;
+  -webkit-text-stroke: 1px #001858;
+}
+
+.fun-banner-card p {
+  font-family: 'Fredoka', 'Comic Neue', cursive, sans-serif;
+  font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+  color: #001858;
+  font-weight: 600;
+}
+
+/* Screen rumble animation on mode switch */
+@keyframes screen-rumble {
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  15% {
+    transform: translate(-5px, 5px) rotate(-0.5deg);
+  }
+
+  35% {
+    transform: translate(5px, -4px) rotate(0.5deg);
+  }
+
+  55% {
+    transform: translate(-4px, -3px);
+  }
+
+  75% {
+    transform: translate(3px, 4px);
+  }
+}
+
+body.rumble {
+  animation: screen-rumble 0.4s ease-out;
+}
+
+/* ===================================================
+   KID / FUN MODE OVERRIDES (body.fun-mode)
+   =================================================== */
+
+body.fun-mode {
+  --bg-color: #fff8eb;
+  --surface-color: #ffffff;
+  --text-primary: #001858;
+  --text-secondary: #334e68;
+  --border-color: #001858;
+  --border-hover: #ff006e;
+  --accent: #ff477e;
+  background-color: #fff8eb;
+  background-image:
+    radial-gradient(#ffd166 18%, transparent 19%),
+    radial-gradient(#8bd3dd 18%, transparent 19%);
+  background-size: 46px 46px;
+  background-position: 0 0, 23px 23px;
+  color: #001858;
+  font-family: 'Fredoka', 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+  transition: background-color 0.4s ease;
+}
+
+/* Typography in Fun Mode */
+body.fun-mode h1,
+body.fun-mode h2,
+body.fun-mode h3,
+body.fun-mode h4,
+body.fun-mode .hero-badge,
+body.fun-mode .nav-links a,
+body.fun-mode .section-title,
+body.fun-mode .shiny-cta,
+body.fun-mode .hero-cta {
+  font-family: 'Fredoka', 'Comic Neue', cursive, sans-serif;
+  letter-spacing: normal;
+}
+
+/* Header in Fun Mode */
+body.fun-mode header {
+  background: rgba(255, 248, 235, 0.94);
+  border-bottom: 3.5px solid #001858;
+  box-shadow: 0 6px 0px #001858;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body.fun-mode .logo h1 {
+  background: linear-gradient(135deg, #ff006e, #ff9f1c, #06d6a0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 1.55rem;
+  font-weight: 700;
+  display: inline-block;
+  transform: rotate(-1.5deg);
+  filter: drop-shadow(2px 2px 0px rgba(0, 24, 88, 0.15));
+}
+
+body.fun-mode .nav-links a {
+  color: #001858;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+body.fun-mode .nav-links a:hover {
+  background: #ffd166;
+  border-color: #001858;
+  transform: scale(1.08) rotate(-2deg);
+  box-shadow: 3px 3px 0px #001858;
+  color: #001858;
+}
+
+body.fun-mode .nav-links a::after {
+  display: none;
+}
+
+/* Why So Serious? Button in Fun Mode -> Back to Serious */
+body.fun-mode .why-so-serious-btn {
+  background: #ffd166;
+  color: #001858;
+  border: 3px solid #001858;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0px #001858;
+  font-family: 'Fredoka', cursive, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  animation: none;
+  transform: none;
+}
+
+body.fun-mode .why-so-serious-btn:hover {
+  background: #ff9f1c;
+  transform: translate(-2px, -2px) scale(1.04);
+  box-shadow: 6px 6px 0px #001858;
+}
+
+body.fun-mode .sound-toggle-btn {
+  background: #8bd3dd;
+  border: 2.5px solid #001858;
+  box-shadow: 3px 3px 0px #001858;
+  color: #001858;
+}
+
+body.fun-mode .sound-toggle-btn:hover {
+  background: #06d6a0;
+  transform: translate(-2px, -2px) scale(1.1);
+  box-shadow: 5px 5px 0px #001858;
+}
+
+/* Hero Section in Fun Mode */
+body.fun-mode .hero-badge {
+  background: #ff5470;
+  color: #ffffff;
+  border: 3px solid #001858;
+  box-shadow: 4px 4px 0px #001858;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transform: rotate(-2deg);
+  padding: 8px 20px;
+  border-radius: 20px;
+  text-transform: none;
+}
+
+body.fun-mode .big-heading {
+  color: #ff006e;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  text-shadow: 3px 3px 0px #ffd166;
+}
+
+body.fun-mode .hero-title {
+  background: linear-gradient(135deg, #001858 0%, #3a86ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(4px 4px 0px #ffd166);
+  font-size: clamp(3.2rem, 9vw, 6.5rem);
+}
+
+body.fun-mode .sub-heading {
+  color: #001858;
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.6;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 18px 24px;
+  border-radius: 22px;
+  border: 3px dashed #001858;
+  box-shadow: 5px 5px 0px rgba(0, 24, 88, 0.15);
+}
+
+body.fun-mode .hero-cta {
+  background: #ffbe0b;
+  color: #001858;
+  border: 3.5px solid #001858;
+  border-radius: 20px;
+  box-shadow: 6px 6px 0px #001858;
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 18px 42px;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+body.fun-mode .hero-cta:hover {
+  background: #06d6a0;
+  transform: translate(-4px, -4px) scale(1.05) rotate(1.5deg);
+  box-shadow: 10px 10px 0px #001858;
+}
+
+body.fun-mode .social-media a {
+  background: #ffffff;
+  border: 3px solid #001858;
+  box-shadow: 4px 4px 0px #001858;
+  color: #001858;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+body.fun-mode .social-media a:hover {
+  background: #ff70a6;
+  color: #ffffff;
+  transform: translate(-3px, -3px) rotate(-6deg);
+  box-shadow: 7px 7px 0px #001858;
+}
+
+/* Section Title in Fun Mode */
+body.fun-mode .section-title {
+  background: linear-gradient(135deg, #001858, #ff006e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(4px 4px 0px #ffd166);
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  text-align: center;
+}
+
+/* Project Cards in Fun Mode */
+body.fun-mode .project-card {
+  border: 3.5px solid #001858;
+  border-radius: 24px;
+  box-shadow: 6px 6px 0px #001858;
+  padding: 32px 28px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease;
+  overflow: visible;
+}
+
+/* Alternate Pastel Candy Themes for Cards */
+body.fun-mode .project-card:nth-child(6n + 1) {
+  background: #fff0f3;
+  border-color: #001858;
+}
+
+body.fun-mode .project-card:nth-child(6n + 2) {
+  background: #e8fccf;
+  border-color: #001858;
+}
+
+body.fun-mode .project-card:nth-child(6n + 3) {
+  background: #e0f7fa;
+  border-color: #001858;
+}
+
+body.fun-mode .project-card:nth-child(6n + 4) {
+  background: #fff9db;
+  border-color: #001858;
+}
+
+body.fun-mode .project-card:nth-child(6n + 5) {
+  background: #f3e8ff;
+  border-color: #001858;
+}
+
+body.fun-mode .project-card:nth-child(6n + 6) {
+  background: #ffe8d6;
+  border-color: #001858;
+}
+
+/* Subtle Playful Comic Rotations */
+body.fun-mode .project-card:nth-child(odd) {
+  transform: rotate(-0.8deg);
+}
+
+body.fun-mode .project-card:nth-child(even) {
+  transform: rotate(0.8deg);
+}
+
+body.fun-mode .project-card:nth-child(3n) {
+  transform: rotate(-1.3deg);
+}
+
+body.fun-mode .project-card:nth-child(5n) {
+  transform: rotate(1.4deg);
+}
+
+body.fun-mode .project-card:hover {
+  transform: translateY(-8px) scale(1.03) rotate(0deg) !important;
+  box-shadow: 12px 12px 0px #001858 !important;
+  z-index: 20;
+}
+
+body.fun-mode .project-card::before {
+  display: none;
+}
+
+/* Sticker on Top-Right of Cards */
+body.fun-mode .project-card::after {
+  content: attr(data-sticker);
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  font-size: 2.2rem;
+  filter: drop-shadow(3px 3px 0px rgba(0, 24, 88, 0.3));
+  transform: rotate(14deg);
+  pointer-events: none;
+  transition: transform 0.25s ease;
+  z-index: 5;
+}
+
+body.fun-mode .project-card:hover::after {
+  transform: scale(1.3) rotate(-12deg);
+}
+
+body.fun-mode .project-card h3 {
+  color: #001858;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+body.fun-mode .project-card p {
+  color: #334e68;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+body.fun-mode .shiny-cta {
+  background: #ff5470;
+  color: #ffffff;
+  border: 2.5px solid #001858;
+  border-radius: 14px;
+  box-shadow: 3.5px 3.5px 0px #001858;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 9px 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  align-self: flex-start;
+}
+
+body.fun-mode .shiny-cta:hover {
+  background: #00ebc7;
+  color: #001858;
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0px #001858;
+}
+
+body.fun-mode .friend-lock-badge {
+  background: #ffd166;
+  border: 2px solid #001858;
+  color: #001858;
+  font-family: 'Fredoka', cursive;
+  box-shadow: 2px 2px 0px #001858;
+  font-weight: 700;
+}
+
+/* Contact Section in Fun Mode */
+body.fun-mode .contact-section {
+  background: #ffd166;
+  border: 4px solid #001858;
+  border-radius: 36px;
+  box-shadow: 10px 10px 0px #001858;
+  margin: 60px auto;
+  max-width: 1200px;
+  padding: 80px 30px;
+}
+
+body.fun-mode .contact-section p {
+  color: #001858;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 700;
+}
+
+body.fun-mode .contact-section a {
+  color: #ff006e;
+  font-size: clamp(1.8rem, 4vw, 3.5rem);
+  text-decoration: underline wavy #001858 4px;
+  transition: transform 0.2s;
+  display: inline-block;
+  font-family: 'Fredoka', cursive;
+}
+
+body.fun-mode .contact-section a:hover {
+  color: #3a86ff;
+  transform: scale(1.05) rotate(1deg);
+}
+
+body.fun-mode .contact-section a::after {
+  display: none;
+}
+
+/* Footer in Fun Mode */
+body.fun-mode footer {
+  background: #fff8eb;
+  border-top: 3.5px solid #001858;
+  color: #001858;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+/* Cursor in Fun Mode */
+body.fun-mode .cursor {
+  background: #ffbe0b;
+  border: 2px solid #001858;
+  box-shadow: 0 0 12px #ff006e;
+  mix-blend-mode: normal;
+  opacity: 0.95;
+}
+
+body.fun-mode .cursor-grow {
+  background: #ff70a6;
+  width: 48px;
+  height: 48px;
+  border: 2.5px solid #001858;
+}
+
+/* Sparkle particles on mouse move in fun mode */
+.fun-sparkle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 1.3rem;
+  animation: sparkle-fade 0.75s forwards ease-out;
+  user-select: none;
+}
+
+@keyframes sparkle-fade {
+  0% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(-50%, -35px) scale(0.3) rotate(60deg);
+    opacity: 0;
+  }
+}
+
+/* Fun click sticker stamp */
+.click-sticker {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9997;
+  font-size: 2.5rem;
+  user-select: none;
+  animation: sticker-pop 3.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes sticker-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(-20deg);
+    opacity: 0;
+  }
+
+  15% {
+    transform: translate(-50%, -50%) scale(1.25) rotate(10deg);
+    opacity: 1;
+  }
+
+  25% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+
+  85% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(-50%, -90px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* Console in Fun Mode */
+body.fun-mode #console-layer {
+  background: #230c33;
+  color: #ffd166;
+  border: 5px solid #ff006e;
+  font-family: 'Fredoka', 'Courier New', monospace;
+}
+
+body.fun-mode .prompt {
+  color: #06d6a0;
+}
+
+body.fun-mode #console-input {
+  color: #ffd166;
+  font-family: 'Fredoka', 'Courier New', monospace;
+}
+
+/* Responsive updates for navbar items */
+@media (max-width: 768px) {
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+
+/* ===================================================
+   GOOGLE DOODLE / SANTA TRACKER CHRISTMAS THEME
+   =================================================== */
+
+/* Hide festive-only elements outside Christmas mode */
+.santa-hat-wrap,
+.christmas-lights,
+.santa-countdown-pill,
+.santa-status-line,
+.santa-sleigh-btn,
+.track-santa-btn,
+#santa-tracker-modal,
+.doodle-scene,
+.christmas-horizon,
+.postcard-stamp,
+.christmas-footer-scene,
+#sky-sleigh-layer,
+#gift-toast-layer {
+  display: none;
+}
+
+/* Hide Holiday Toggle Button outside Dec 21–27 event window */
+.holiday-toggle-item {
+  display: none;
+}
+
+body.christmas-event-active .holiday-toggle-item {
+  display: list-item;
+}
+
+/* Holiday Toggle Button (visible during Dec 21–27 or preview) */
+.holiday-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1.08rem;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  outline: none;
+  user-select: none;
+}
+
+.holiday-toggle-btn:hover {
+  border-color: #ffd166;
+  transform: scale(1.14) rotate(-8deg);
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.45);
+}
+
+body.christmas-mode .holiday-toggle-btn {
+  background: linear-gradient(135deg, rgba(230, 57, 70, 0.35), rgba(46, 229, 157, 0.25));
+  border: 1.5px solid rgba(255, 209, 102, 0.75);
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.35);
+  color: #fff8d6;
+}
+
+/* Core Nordic Midnight Sky Palette */
+html:has(body.christmas-mode) {
+  background-color: #091729;
+}
+
+body.christmas-mode {
+  --bg-color: #091729;
+  --surface-color: rgba(15, 34, 58, 0.78);
+  --text-primary: #f8fbff;
+  --text-secondary: #bfd3ea;
+  --border-color: rgba(205, 230, 255, 0.16);
+  --border-hover: rgba(255, 209, 102, 0.7);
+  --accent: #ffd166;
+  --xmas-red: #e63946;
+  --xmas-red-bright: #ff4d5a;
+  --xmas-green: #2ee59d;
+  --xmas-gold: #ffd166;
+  --xmas-snow: #f2f8ff;
+  background:
+    radial-gradient(circle at 78% 12%, rgba(255, 224, 130, 0.15) 0%, transparent 34%),
+    radial-gradient(circle at 18% 18%, rgba(46, 229, 157, 0.08) 0%, transparent 32%),
+    linear-gradient(180deg, #071326 0%, #0d2240 24%, #091729 60%, #071426 100%);
+  color: var(--text-primary);
+}
+
+/* Warm Golden North Star Cursor in Christmas Mode */
+body.christmas-mode .cursor {
+  background: radial-gradient(circle, #fffdf2 0%, #ffd166 55%, rgba(255, 209, 102, 0) 100%);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.9), 0 0 36px rgba(255, 77, 90, 0.35);
+  width: 22px;
+  height: 22px;
+  opacity: 0.95;
+}
+
+body.christmas-mode .cursor-grow {
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 209, 102, 0.18);
+  border: 1.5px solid rgba(255, 209, 102, 0.85);
+  box-shadow: 0 0 28px rgba(255, 209, 102, 0.55);
+}
+
+/* Header & Santa Hat Doodle Logo */
+body.christmas-mode header {
+  background: rgba(7, 19, 38, 0.82);
+  border-bottom: 1px solid rgba(255, 232, 163, 0.22);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  overflow: visible;
+}
+
+body.christmas-mode .logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+body.christmas-mode .santa-hat-wrap {
+  display: block;
+  position: absolute;
+  top: -19px;
+  left: -17px;
+  width: 36px;
+  height: 30px;
+  transform: rotate(-16deg);
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
+  animation: hat-bob 3.6s ease-in-out infinite;
+}
+
+@keyframes hat-bob {
+
+  0%,
+  100% {
+    transform: rotate(-16deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(-12deg) translateY(-2px);
+  }
+}
+
+.santa-hat-svg {
+  width: 100%;
+  height: 100%;
+}
+
+body.christmas-mode .logo h1 {
+  background: linear-gradient(90deg, #fffdf2 0%, #ffd166 55%, #ff8fa3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 1.38rem;
+  font-weight: 700;
+}
+
+body.christmas-mode .nav-links a {
+  color: #dbeafe;
+}
+
+body.christmas-mode .nav-links a:hover {
+  color: #ffd166;
+}
+
+body.christmas-mode .nav-links a::after {
+  background: linear-gradient(90deg, #ff4d5a, #ffd166, #2ee59d);
+}
+
+/* Twinkling Fairy Lights Garland hanging below Header */
+body.christmas-mode .christmas-lights {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 30px;
+  pointer-events: none;
+  overflow: visible;
+  padding: 0 12px;
+}
+
+.christmas-lights::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #1e293b;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.xmas-bulb-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: bulb-sway 4.2s ease-in-out infinite;
+}
+
+.xmas-bulb-wrap::before {
+  content: '';
+  width: 2px;
+  height: var(--cord-len, 6px);
+  background: #334155;
+}
+
+.xmas-bulb-cap {
+  width: 7px;
+  height: 5px;
+  background: #1e3a2f;
+  border-radius: 2px 2px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.xmas-bulb {
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb-color, #ffd166);
+  box-shadow:
+    0 0 8px var(--bulb-color, #ffd166),
+    0 0 18px var(--bulb-glow, rgba(255, 209, 102, 0.65));
+  animation: bulb-twinkle var(--twinkle-dur, 2.2s) ease-in-out infinite alternate;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+@keyframes bulb-sway {
+
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes bulb-twinkle {
+  0% {
+    opacity: 0.45;
+    filter: brightness(0.75);
+  }
+
+  100% {
+    opacity: 1;
+    filter: brightness(1.25);
+  }
+}
+
+/* Why So Serious button looks inviting inside Christmas theme too */
+body.christmas-mode .why-so-serious-btn {
+  background: linear-gradient(135deg, rgba(230, 57, 70, 0.28), rgba(255, 209, 102, 0.22));
+  border-color: rgba(255, 209, 102, 0.55);
+  box-shadow: 0 0 14px rgba(230, 57, 70, 0.35);
+}
+
+body.christmas-mode .why-so-serious-btn:hover {
+  border-color: #ffd166;
+  box-shadow: 0 0 22px rgba(255, 209, 102, 0.65);
+}
+
+/* Hero Two-Column Doodle Layout */
+body.christmas-mode .hero-wrapper {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 48px;
+  padding: 165px 40px 70px 40px;
+  min-height: 92vh;
+  position: relative;
+  z-index: 1;
+}
+
+body.christmas-mode .hero-content {
+  flex: 1 1 520px;
+  max-width: 640px;
+}
+
+body.christmas-mode .hero-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+body.christmas-mode .hero-badge {
+  margin-bottom: 0;
+  background: linear-gradient(135deg, rgba(230, 57, 70, 0.24), rgba(164, 22, 35, 0.32));
+  border: 1px solid rgba(255, 117, 143, 0.55);
+  color: #ffe3e8;
+  box-shadow: 0 0 22px rgba(230, 57, 70, 0.25);
+}
+
+/* Google Santa Tracker Live Countdown Pill */
+body.christmas-mode .santa-countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(15, 41, 35, 0.72);
+  border: 1px solid rgba(46, 229, 157, 0.45);
+  color: #d1fae5;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 0 20px rgba(46, 229, 157, 0.18);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+}
+
+body.christmas-mode .santa-countdown-pill:hover {
+  transform: translateY(-2px);
+  border-color: #ffd166;
+}
+
+.countdown-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2ee59d;
+  box-shadow: 0 0 10px #2ee59d;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.4);
+    opacity: 0.55;
+  }
+}
+
+body.christmas-mode .big-heading {
+  font-family: 'Mountains of Christmas', 'Space Grotesk', cursive;
+  font-size: clamp(2.5rem, 5vw, 3.8rem);
+  font-weight: 700;
+  color: #ff6b78;
+  text-shadow: 0 3px 18px rgba(255, 77, 90, 0.35);
+  margin-bottom: 6px;
+  line-height: 1.05;
+}
+
+body.christmas-mode .hero-title {
+  background: linear-gradient(135deg, #ffffff 0%, #fff4cc 52%, #ffd166 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 8px 28px rgba(255, 209, 102, 0.18));
+  font-size: clamp(2.9rem, 6.2vw, 5.1rem);
+  margin-bottom: 18px;
+}
+
+body.christmas-mode .sub-heading {
+  color: #d6e6f7;
+  margin-bottom: 18px;
+  max-width: 580px;
+}
+
+body.christmas-mode .santa-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #ffe8a3;
+  background: rgba(255, 209, 102, 0.08);
+  border: 1px dashed rgba(255, 209, 102, 0.35);
+  padding: 8px 16px;
+  border-radius: 12px;
+  margin-bottom: 34px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+body.christmas-mode .santa-status-line:hover {
+  background: rgba(255, 209, 102, 0.15);
+  transform: translateX(4px);
+}
+
+/* Festive Hero Action Buttons */
+body.christmas-mode .hero-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+body.christmas-mode .hero-cta {
+  background: linear-gradient(135deg, #e63946 0%, #c1121f 100%);
+  color: #fffdf7;
+  border: 1.5px solid rgba(255, 209, 102, 0.65);
+  box-shadow: 0 12px 28px rgba(230, 57, 70, 0.38);
+}
+
+body.christmas-mode .hero-cta:hover {
+  background: linear-gradient(135deg, #ff4d5a 0%, #e63946 100%);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(230, 57, 70, 0.55), 0 0 22px rgba(255, 209, 102, 0.35);
+}
+
+body.christmas-mode .santa-sleigh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 26px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 209, 102, 0.7);
+  background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(244, 185, 66, 0.12));
+  color: #fff8d6;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+}
+
+body.christmas-mode .santa-sleigh-btn:hover {
+  background: linear-gradient(135deg, #ffd166 0%, #f4b942 100%);
+  color: #091729;
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 14px 32px rgba(255, 209, 102, 0.45);
+}
+
+body.christmas-mode .track-santa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 22px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(46, 229, 157, 0.55);
+  background: rgba(15, 45, 38, 0.72);
+  color: #d1fae5;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+body.christmas-mode .track-santa-btn:hover {
+  background: rgba(46, 229, 157, 0.22);
+  border-color: #2ee59d;
+  color: #ffffff;
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 28px rgba(46, 229, 157, 0.35);
+}
+
+.track-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d5a;
+  box-shadow: 0 0 10px #ff4d5a;
+  animation: live-pulse 1.4s ease-in-out infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Interactive Santa Tracker Modal */
+body.christmas-mode #santa-tracker-modal {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+body.christmas-mode #santa-tracker-modal.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.tracker-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 12, 24, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.tracker-card {
+  position: relative;
+  z-index: 1;
+  width: min(920px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, #0d2240 0%, #091729 100%);
+  border: 1.5px solid rgba(255, 209, 102, 0.5);
+  border-radius: 26px;
+  padding: 24px 26px;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 209, 102, 0.12);
+  transform: translateY(18px) scale(0.96);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#santa-tracker-modal.open .tracker-card {
+  transform: translateY(0) scale(1);
+}
+
+.tracker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tracker-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(230, 57, 70, 0.2);
+  border: 1px solid rgba(255, 77, 90, 0.5);
+  color: #ffd6de;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.tracker-heading h3 {
+  font-family: 'Mountains of Christmas', 'Space Grotesk', cursive;
+  font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+  color: #fff8d6;
+  line-height: 1;
+}
+
+.tracker-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fbff;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tracker-close-btn:hover {
+  background: #e63946;
+  border-color: #ffd166;
+  transform: rotate(90deg);
+}
+
+.tracker-map-wrap {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(148, 197, 255, 0.28);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.4);
+  margin-bottom: 18px;
+}
+
+.santa-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tracker-marker-ring {
+  animation: radar-ring 1.7s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes radar-ring {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.tracker-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.tracker-stat-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(205, 232, 255, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.tracker-stat-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ec5ea;
+  margin-bottom: 4px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.tracker-stat-box strong {
+  display: block;
+  font-size: 0.96rem;
+  color: #fff8d6;
+  font-family: 'Space Grotesk', sans-serif;
+  line-height: 1.25;
+}
+
+.tracker-stat-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: #93b7db;
+  margin-top: 4px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.tracker-feeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.feed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(205, 232, 255, 0.18);
+  color: #d6e6f7;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.74rem;
+}
+
+.feed-pill em {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.feed-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+
+.feed-pill.live {
+  border-color: rgba(46, 229, 157, 0.55);
+  background: rgba(15, 48, 39, 0.65);
+}
+
+.feed-pill.live .feed-dot {
+  background: #2ee59d;
+  box-shadow: 0 0 8px #2ee59d;
+}
+
+.feed-pill.warn {
+  border-color: rgba(255, 209, 102, 0.55);
+  background: rgba(66, 48, 12, 0.45);
+}
+
+.feed-pill.warn .feed-dot {
+  background: #ffd166;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.7);
+}
+
+.feed-pill.error {
+  border-color: rgba(255, 77, 90, 0.5);
+  background: rgba(74, 18, 28, 0.45);
+}
+
+.feed-pill.error .feed-dot {
+  background: #ff4d5a;
+}
+
+.tracker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tracker-refresh-btn,
+.tracker-flyby-btn {
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+  .tracker-refresh-btn {
+    background: rgba(46, 229, 157, 0.16);
+    border: 1.5px solid rgba(46, 229, 157, 0.6);
+    color: #d1fae5;
+  }
+
+    .tracker-refresh-btn:hover {
+      background: #2ee59d;
+      color: #091729;
+    }
+
+    .tracker-refresh-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .tracker-flyby-btn {
+      background: linear-gradient(135deg, #e63946, #c1121f);
+      border: 1.5px solid rgba(255, 209, 102, 0.65);
+      color: #ffffff;
+    }
+
+    .tracker-flyby-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(230, 57, 70, 0.45);
+    }
+
+      .tracker-updated {
+        margin-left: auto;
+        color: #93b7db;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.8rem;
+      }
+
+      @media (max-width: 720px) {
+        .tracker-card {
+          padding: 18px 16px;
+        }
+
+        .tracker-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+          .tracker-updated {
+            margin-left: 0;
+          }
+        }
+
+        body.christmas-mode .social-media {
+          margin-top: 42px;
+        }
+
+        body.christmas-mode .social-media a {
+          border-color: rgba(255, 232, 163, 0.25);
+          background: rgba(255, 255, 255, 0.04);
+          color: #dbeafe;
+        }
+
+        body.christmas-mode .social-media a:hover {
+          color: #ffd166;
+          border-color: #ffd166;
+          box-shadow: 0 10px 24px rgba(255, 209, 102, 0.25);
+        }
+
+        /* Google Doodle Illustrated Vignette */
+        body.christmas-mode .doodle-scene {
+          display: block;
+          flex: 0 1 540px;
+          max-width: 540px;
+          width: 100%;
+          cursor: pointer;
+          transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.35s ease;
+          filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.52));
+          outline: none;
+        }
+
+        body.christmas-mode .doodle-scene:hover,
+        body.christmas-mode .doodle-scene:focus-visible {
+          transform: translateY(-6px) scale(1.02);
+          filter: drop-shadow(0 32px 68px rgba(255, 209, 102, 0.22));
+        }
+
+        .doodle-svg {
+          width: 100%;
+          height: auto;
+          display: block;
+        }
+
+        /* Subtle Google Doodle SVG internal animations */
+        .doodle-sleigh-group {
+          animation: sleigh-float 4.2s ease-in-out infinite;
+          transform-origin: center;
+        }
+
+        @keyframes sleigh-float {
+
+          0%,
+          100% {
+            transform: translateY(0px) rotate(0deg);
+          }
+
+          50% {
+            transform: translateY(-9px) rotate(-1deg);
+          }
+        }
+
+        .doodle-reindeer.r1 {
+          animation: reindeer-bob 0.85s ease-in-out infinite;
+        }
+
+        .doodle-reindeer.r2 {
+          animation: reindeer-bob 0.85s ease-in-out infinite 0.18s;
+        }
+
+        .doodle-reindeer.r3 {
+          animation: reindeer-bob 0.85s ease-in-out infinite 0.34s;
+        }
+
+        @keyframes reindeer-bob {
+
+          0%,
+          100% {
+            translate: 0 0;
+          }
+
+          50% {
+            translate: 0 -4px;
+          }
+        }
+
+        .rudolph-glow {
+          animation: rudolph-pulse 1.4s ease-in-out infinite;
+          transform-origin: 65px 9.5px;
+        }
+
+        @keyframes rudolph-pulse {
+
+          0%,
+          100% {
+            opacity: 0.7;
+            transform: scale(0.92);
+          }
+
+          50% {
+            opacity: 1;
+            transform: scale(1.3);
+          }
+        }
+
+        .doodle-aurora {
+          animation: aurora-drift 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes aurora-drift {
+          0% {
+            transform: translateX(-16px) translateY(0);
+            opacity: 0.65;
+          }
+
+          100% {
+            transform: translateX(16px) translateY(-6px);
+            opacity: 1;
+          }
+        }
+
+        .doodle-stars {
+          animation: stars-twinkle 3.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes stars-twinkle {
+          0% {
+            opacity: 0.65;
+          }
+
+          100% {
+            opacity: 1;
+          }
+        }
+
+        .smoke-puff {
+          animation: chimney-smoke 3.6s ease-out infinite;
+        }
+
+        .smoke-puff.s2 {
+          animation-delay: 1.2s;
+        }
+
+        .smoke-puff.s3 {
+          animation-delay: 2.4s;
+        }
+
+        @keyframes chimney-smoke {
+          0% {
+            transform: translate(0, 0) scale(0.8);
+            opacity: 0.6;
+          }
+
+          100% {
+            transform: translate(14px, -24px) scale(1.65);
+            opacity: 0;
+          }
+        }
+
+        /* Seamless Winter Horizon Divider */
+        body.christmas-mode .christmas-horizon {
+          display: block;
+          width: 100%;
+          line-height: 0;
+          margin-top: -40px;
+          position: relative;
+          z-index: 2;
+          pointer-events: none;
+        }
+
+        .christmas-horizon svg {
+          width: 100%;
+          height: clamp(64px, 8vw, 120px);
+          display: block;
+        }
+
+        /* Selected Works Section — Snow-Capped Frosted Cards */
+        body.christmas-mode #projects {
+          padding-top: 80px;
+        }
+
+        body.christmas-mode .section-title {
+          background: linear-gradient(90deg, #ffffff 0%, #ffd166 55%, #ff8fa3 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          font-family: 'Mountains of Christmas', 'Space Grotesk', cursive;
+          font-size: clamp(2.8rem, 6vw, 4.4rem);
+          font-weight: 700;
+          text-align: center;
+          margin-bottom: 64px;
+          filter: drop-shadow(0 6px 20px rgba(255, 209, 102, 0.2));
+        }
+
+        body.christmas-mode .projects-container {
+          gap: 26px 22px;
+        }
+
+        body.christmas-mode .project-card {
+          background: linear-gradient(160deg, rgba(20, 46, 74, 0.86), rgba(9, 25, 45, 0.94));
+          border: 1.5px solid rgba(205, 232, 255, 0.22);
+          border-top-color: rgba(255, 255, 255, 0.72);
+          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+          overflow: visible;
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+        }
+
+        body.christmas-mode .project-card::before {
+          border-radius: 20px;
+          background: radial-gradient(circle at top right, rgba(255, 209, 102, 0.16), transparent 68%);
+          pointer-events: none;
+        }
+
+        /* Lightweight pure-CSS fluffy snow cap resting on top of every card */
+        body.christmas-mode .project-card::after {
+          content: '';
+          position: absolute;
+          top: -7px;
+          left: -2px;
+          right: -2px;
+          height: 20px;
+          pointer-events: none;
+          z-index: 4;
+          background-repeat: no-repeat;
+          background-size: 100% 100%;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24' preserveAspectRatio='none'%3E%3Cpath d='M0,14 C18,2 44,2 64,11 C88,2 128,16 164,8 C202,1 236,15 268,6 C288,1 308,4 320,12 L320,18 C300,20 282,13 262,18 C236,11 200,21 168,15 C132,22 92,10 58,18 C32,12 14,19 0,16 Z' fill='%23f4f9ff'/%3E%3C/svg%3E");
+          opacity: 0.94;
+        }
+
+        body.christmas-mode .project-card:hover {
+          border-color: rgba(255, 209, 102, 0.72);
+          border-top-color: #ffffff;
+          box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 209, 102, 0.22);
+          transform: translateY(-8px) scale(1.018);
+        }
+
+        body.christmas-mode .project-card h3 {
+          color: #f8fbff;
+        }
+
+        body.christmas-mode .project-card p {
+          color: #bdd3ea;
+        }
+
+        body.christmas-mode .shiny-cta {
+          background: linear-gradient(135deg, rgba(230, 57, 70, 0.22), rgba(255, 209, 102, 0.14));
+          border: 1px solid rgba(255, 209, 102, 0.45);
+          color: #ffe8a3;
+        }
+
+        body.christmas-mode .shiny-cta:hover {
+          background: linear-gradient(135deg, #e63946, #c1121f);
+          border-color: #ffd166;
+          color: #ffffff;
+          transform: translateX(5px);
+        }
+
+        /* Vintage North Pole Air Mail Postcard Contact Section */
+        body.christmas-mode .contact-section {
+          position: relative;
+          max-width: 960px;
+          margin: 40px auto 80px;
+          padding: 86px 42px;
+          border-radius: 28px;
+          color: #16324f;
+          background:
+            linear-gradient(#fffaf0, #fff4df) padding-box,
+            repeating-linear-gradient(-45deg,
+              #e63946 0px,
+              #e63946 16px,
+              #fffaf0 16px,
+              #fffaf0 28px,
+              #1d7856 28px,
+              #1d7856 44px,
+              #fffaf0 44px,
+              #fffaf0 56px) border-box;
+          border: 10px solid transparent;
+          box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+          overflow: hidden;
+        }
+
+        body.christmas-mode .postcard-stamp {
+          display: block;
+          position: absolute;
+          top: 22px;
+          right: 26px;
+          width: 92px;
+          height: 92px;
+          color: rgba(230, 57, 70, 0.72);
+          transform: rotate(12deg);
+          pointer-events: none;
+          font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body.christmas-mode .contact-section p {
+          font-family: 'Mountains of Christmas', 'Space Grotesk', cursive;
+          font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+          font-weight: 700;
+          color: #1d7856;
+          margin-bottom: 18px;
+        }
+
+        body.christmas-mode .contact-section a {
+          color: #c1121f;
+          font-size: clamp(1.35rem, 4vw, 3.1rem);
+          word-break: break-word;
+        }
+
+        body.christmas-mode .contact-section a::after {
+          background: linear-gradient(90deg, #e63946, #ffd166, #1d7856);
+        }
+
+        body.christmas-mode .contact-section a:hover {
+          color: #1d7856;
+        }
+
+        /* Snowbank & Waving Snowman Footer */
+        body.christmas-mode .christmas-footer-scene {
+          display: block;
+          width: 100%;
+          line-height: 0;
+          margin-bottom: -2px;
+          position: relative;
+          z-index: 2;
+          pointer-events: none;
+        }
+
+        .christmas-footer-scene svg {
+          width: 100%;
+          height: clamp(95px, 12vw, 165px);
+          display: block;
+        }
+
+        .snowman-wave {
+          transform-box: fill-box;
+          transform-origin: left bottom;
+          animation: snowman-arm-wave 1.8s ease-in-out infinite;
+        }
+
+        @keyframes snowman-arm-wave {
+
+          0%,
+          100% {
+            transform: rotate(-10deg);
+          }
+
+          50% {
+            transform: rotate(14deg);
+          }
+        }
+
+        .snowman-scarf {
+          transform-box: fill-box;
+          transform-origin: left top;
+          animation: scarf-flutter 2.8s ease-in-out infinite;
+        }
+
+        @keyframes scarf-flutter {
+
+          0%,
+          100% {
+            transform: rotate(0deg);
+          }
+
+          50% {
+            transform: rotate(8deg);
+          }
+        }
+
+        body.christmas-mode footer {
+          background: #f0f7ff;
+          border-top: none;
+          color: #16324f;
+          font-weight: 600;
+          padding: 24px 20px 38px;
+        }
+
+        /* Interactive Full-Screen Santa Flyby & Parachuting Gifts */
+        body.christmas-mode #sky-sleigh-layer {
+          display: block;
+          position: fixed;
+          inset: 0;
+          pointer-events: none;
+          z-index: 9500;
+          overflow: hidden;
+        }
+
+        .sky-sleigh-runner {
+          position: fixed;
+          top: 16vh;
+          left: -580px;
+          width: min(520px, 78vw);
+          pointer-events: none;
+          filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+          animation: sleigh-fly-across 9s linear forwards;
+          z-index: 9501;
+        }
+
+        @keyframes sleigh-fly-across {
+          0% {
+            transform: translate(0, 32px) rotate(-3deg);
+            opacity: 0;
+          }
+
+          6% {
+            opacity: 1;
+          }
+
+          25% {
+            transform: translate(calc(25vw + 160px), -14px) rotate(-1deg);
+          }
+
+          50% {
+            transform: translate(calc(50vw + 320px), 18px) rotate(1.5deg);
+          }
+
+          75% {
+            transform: translate(calc(75vw + 480px), -20px) rotate(-2deg);
+          }
+
+          94% {
+            opacity: 1;
+          }
+
+          100% {
+            transform: translate(calc(100vw + 740px), -6px) rotate(-4deg);
+            opacity: 0;
+          }
+        }
+
+        .falling-gift {
+          position: fixed;
+          top: 0;
+          width: 58px;
+          height: 76px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          pointer-events: auto;
+          cursor: pointer;
+          z-index: 9502;
+          user-select: none;
+          filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+          animation: gift-parachute-fall 7.5s linear forwards;
+          transition: transform 0.15s ease;
+        }
+
+        .falling-gift:hover {
+          transform: scale(1.18);
+        }
+
+        .gift-chute {
+          width: 44px;
+          height: 22px;
+          border-radius: 44px 44px 4px 4px;
+          background: repeating-linear-gradient(90deg, #e63946 0 11px, #fffdf7 11px 22px);
+          border: 1.5px solid #0f172a;
+        }
+
+        .gift-lines {
+          width: 24px;
+          height: 16px;
+          border-left: 1.5px solid rgba(255, 248, 214, 0.85);
+          border-right: 1.5px solid rgba(255, 248, 214, 0.85);
+          transform: perspective(20px) rotateX(18deg);
+        }
+
+        .gift-box-icon {
+          font-size: 2rem;
+          line-height: 1;
+          margin-top: -2px;
+          animation: gift-swing 1.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes gift-swing {
+          0% {
+            transform: rotate(-12deg);
+          }
+
+          100% {
+            transform: rotate(12deg);
+          }
+        }
+
+        @keyframes gift-parachute-fall {
+          0% {
+            transform: translate(0, 0);
+            opacity: 1;
+          }
+
+          25% {
+            transform: translate(-22px, 24vh);
+          }
+
+          50% {
+            transform: translate(18px, 48vh);
+          }
+
+          75% {
+            transform: translate(-14px, 72vh);
+            opacity: 1;
+          }
+
+          100% {
+            transform: translate(10px, 102vh);
+            opacity: 0;
+          }
+        }
+
+        /* Festive Gift / Status Toast Layer */
+        body.christmas-mode #gift-toast-layer {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+          position: fixed;
+          bottom: 26px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 10005;
+          pointer-events: none;
+        }
+
+        .gift-toast {
+          background: linear-gradient(135deg, #0d2240, #163a5f);
+          border: 1.5px solid #ffd166;
+          color: #fff8d6;
+          padding: 12px 22px;
+          border-radius: 999px;
+          font-family: 'Space Grotesk', sans-serif;
+          font-size: 0.95rem;
+          font-weight: 600;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 209, 102, 0.28);
+          animation: toast-pop-fade 3.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+          white-space: nowrap;
+        }
+
+        @keyframes toast-pop-fade {
+          0% {
+            transform: translateY(20px) scale(0.85);
+            opacity: 0;
+          }
+
+          12% {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+          }
+
+          84% {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+          }
+
+          100% {
+            transform: translateY(-14px) scale(0.95);
+            opacity: 0;
+          }
+        }
+
+        /* Console Easter Egg look in Christmas Mode */
+        body.christmas-mode #console-layer {
+          background: #071326;
+          color: #2ee59d;
+          border: 2px solid rgba(255, 209, 102, 0.4);
+        }
+
+        /* Responsive Christmas Mode */
+        @media (max-width: 1023px) {
+          body.christmas-mode .hero-wrapper {
+            flex-direction: column;
+            text-align: center;
+            padding: 170px 24px 60px 24px;
+            gap: 36px;
+          }
+
+          body.christmas-mode .hero-badge-row,
+          body.christmas-mode .hero-actions,
+          body.christmas-mode .social-media {
+            justify-content: center;
+          }
+
+          body.christmas-mode .sub-heading {
+            margin-left: auto;
+            margin-right: auto;
+          }
+
+          body.christmas-mode .doodle-scene {
+            max-width: 480px;
+          }
+        }
+
+        @media (max-width: 768px) {
+          body.christmas-mode .santa-hat-wrap {
+            top: -15px;
+            left: -14px;
+            width: 28px;
+            height: 24px;
+          }
+
+          body.christmas-mode .hero-wrapper {
+            padding: 210px 20px 56px 20px;
+          }
+
+          body.christmas-mode .contact-section {
+            margin: 30px 16px 60px;
+            padding: 78px 20px 52px;
+          }
+
+          body.christmas-mode .postcard-stamp {
+            width: 68px;
+            height: 68px;
+            top: 12px;
+            right: 12px;
+          }
+
+          body.christmas-mode .santa-sleigh-btn,
+          body.christmas-mode .track-santa-btn {
+            padding: 13px 18px;
+            font-size: 0.9rem;
+          }
+        }
+
+        @media (pointer: coarse) {
+
+          body,
+          a,
+          button {
+            cursor: auto;
+          }
+
+          .cursor {
+            display: none;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+          .doodle-sleigh-group,
+          .doodle-reindeer,
+          .doodle-aurora,
+          .doodle-stars,
+          .rudolph-glow,
+          .smoke-puff,
+          .santa-hat-wrap,
+          .xmas-bulb-wrap,
+          .xmas-bulb,
+          .snowman-wave,
+          .snowman-scarf,
+          .countdown-dot {
+            animation: none !important;
+          }
+        }
