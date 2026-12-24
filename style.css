@@ -1821,17 +1821,152 @@ body.christmas-mode #santa-tracker-modal.open {
 }
 
 .tracker-map-wrap {
+  position: relative;
   border-radius: 18px;
   overflow: hidden;
   border: 1.5px solid rgba(148, 197, 255, 0.28);
   box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.4);
   margin-bottom: 18px;
+  touch-action: none;
+  user-select: none;
 }
 
-.santa-map-svg {
+.santa-leaflet-map {
   width: 100%;
-  height: auto;
-  display: block;
+  height: clamp(290px, 46vh, 430px);
+  background: #0b2340;
+  z-index: 1;
+}
+
+.santa-leaflet-map .leaflet-tile-pane {
+  filter: saturate(1.08);
+}
+
+.santa-leaflet-map.map-dark-tiles .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(195deg) brightness(90%) contrast(92%) saturate(0.8);
+}
+
+.tracker-map-wrap .leaflet-container {
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: grab;
+}
+
+.tracker-map-wrap .leaflet-container:active {
+  cursor: grabbing;
+}
+
+.tracker-map-wrap .leaflet-interactive {
+  cursor: pointer;
+}
+
+.tracker-map-wrap .leaflet-control-attribution {
+  background: rgba(9, 23, 41, 0.72) !important;
+  color: #cbd5e1 !important;
+  font-size: 9px !important;
+  padding: 1px 6px !important;
+}
+
+.tracker-map-wrap .leaflet-control-attribution a {
+  color: #ffd166 !important;
+}
+
+.leaflet-santa-pin {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leaflet-santa-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 77, 90, 0.7) 0%, rgba(255, 77, 90, 0) 72%);
+  animation: radar-ring 1.6s ease-out infinite;
+}
+
+.leaflet-santa-badge {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e63946;
+  border: 2.5px solid #fff8d6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.leaflet-iss-pin {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(14, 116, 144, 0.85);
+  border: 1.5px solid #67d4ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  box-shadow: 0 0 12px rgba(103, 212, 255, 0.6);
+}
+
+.tracker-map-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-ctrl-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  background: rgba(9, 23, 41, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff8d6;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.map-ctrl-btn:hover {
+  background: rgba(230, 57, 70, 0.88);
+  border-color: #ffd166;
+  transform: scale(1.08);
+}
+
+.map-ctrl-btn:active {
+  transform: scale(0.96);
+}
+
+.map-zoom-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(9, 23, 41, 0.85);
+  border: 1px solid rgba(148, 197, 255, 0.3);
+  color: #bfe0ff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
 }
 
 .tracker-marker-ring {
@@ -1854,7 +1989,7 @@ body.christmas-mode #santa-tracker-modal.open {
 
 .tracker-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -2013,7 +2148,7 @@ body.christmas-mode #santa-tracker-modal.open {
         }
 
         .tracker-stats {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: 1fr;
         }
 
           .tracker-updated {

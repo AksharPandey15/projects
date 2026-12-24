@@ -13,6 +13,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Comic+Neue:wght@400;700&family=Bungee&family=Mountains+of+Christmas:wght@700&display=swap"
     rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -1455,91 +1456,16 @@
           aria-label="Close Santa Tracker">×</button>
       </div>
 
-      <div class="tracker-map-wrap">
-        <svg id="santa-map-svg" class="santa-map-svg" viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg"
-          role="img" aria-label="World map tracking Santa's sleigh route">
-          <defs>
-            <radialGradient id="oceanGlow" cx="50%" cy="35%" r="70%">
-              <stop offset="0%" stop-color="#173e68" />
-              <stop offset="60%" stop-color="#0b2340" />
-              <stop offset="100%" stop-color="#061428" />
-            </radialGradient>
-            <radialGradient id="santaRadarPulse" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ff4d5a" stop-opacity="0.75" />
-              <stop offset="100%" stop-color="#ff4d5a" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="iceCap" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f2f8ff" stop-opacity="0.92" />
-              <stop offset="100%" stop-color="#cfe4f7" stop-opacity="0.18" />
-            </linearGradient>
-          </defs>
-
-          <!-- Ocean backdrop -->
-          <rect x="0" y="0" width="900" height="420" rx="18" fill="url(#oceanGlow)" />
-
-          <!-- Subtle lat/long radar grid -->
-          <g stroke="rgba(148, 197, 255, 0.12)" stroke-width="1">
-            <line x1="0" y1="84" x2="900" y2="84" />
-            <line x1="0" y1="168" x2="900" y2="168" />
-            <line x1="0" y1="252" x2="900" y2="252" />
-            <line x1="0" y1="336" x2="900" y2="336" />
-            <line x1="150" y1="0" x2="150" y2="420" />
-            <line x1="300" y1="0" x2="300" y2="420" />
-            <line x1="450" y1="0" x2="450" y2="420" />
-            <line x1="600" y1="0" x2="600" y2="420" />
-            <line x1="750" y1="0" x2="750" y2="420" />
-          </g>
-
-          <!-- Polar ice cap ribbon -->
-          <path d="M0,0 L900,0 L900,32 C760,46 620,26 450,38 C280,48 135,28 0,36 Z" fill="url(#iceCap)" />
-
-          <!-- Stylized winter continents aligned to lon/lat projection -->
-          <g fill="#1d5b4c" stroke="rgba(207, 250, 229, 0.28)" stroke-width="1.2" stroke-linejoin="round">
-            <!-- North America -->
-            <path
-              d="M72,72 L126,56 L194,54 L256,68 L286,96 L278,132 L254,158 L234,186 L216,204 L208,228 L190,224 L176,198 L152,184 L132,162 L122,130 L96,112 L68,94 Z" />
-            <!-- Greenland -->
-            <path d="M324,36 L380,28 L402,52 L378,76 L342,74 L322,58 Z" fill="#d8ecfa"
-              stroke="rgba(255,255,255,0.45)" />
-            <!-- South America -->
-            <path
-              d="M244,230 L282,226 L326,252 L356,286 L348,324 L324,358 L298,392 L278,386 L272,344 L254,296 L236,262 Z" />
-            <!-- Europe -->
-            <path d="M430,118 L434,90 L460,68 L504,58 L534,76 L526,110 L504,132 L478,144 L446,142 Z" />
-            <!-- UK -->
-            <path d="M442,98 L454,94 L456,112 L444,114 Z" />
-            <!-- Africa -->
-            <path
-              d="M424,160 L468,148 L516,154 L548,184 L568,222 L554,264 L530,308 L502,342 L474,336 L462,288 L438,242 L416,204 Z" />
-            <!-- Asia -->
-            <path
-              d="M524,78 L588,52 L674,48 L764,62 L826,88 L814,126 L776,154 L744,194 L718,244 L696,238 L684,200 L656,184 L636,208 L618,176 L586,192 L552,184 L532,148 L522,114 Z" />
-            <!-- Japan -->
-            <path d="M792,134 L806,142 L804,162 L790,158 Z" />
-            <!-- Australia -->
-            <path d="M742,300 L788,288 L830,302 L842,336 L822,362 L778,360 L744,338 Z" />
-            <!-- Hawaii marker island -->
-            <circle cx="56" cy="192" r="4" />
-          </g>
-
-          <!-- Planned flight route (rendered dynamically by JS) -->
-          <path id="santa-route-bg" d="" fill="none" stroke="rgba(255, 209, 102, 0.25)" stroke-width="2.2"
-            stroke-dasharray="6 6" />
-          <path id="santa-route-active" d="" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" />
-
-          <!-- Live ISS orbital position ping (api.wheretheiss.at) -->
-          <g id="santa-map-iss"></g>
-
-          <!-- City markers container -->
-          <g id="santa-map-stops"></g>
-
-          <!-- Santa live radar marker -->
-          <g id="santa-map-marker" transform="translate(450, 25)">
-            <circle class="tracker-marker-ring" r="24" fill="url(#santaRadarPulse)" />
-            <circle r="13" fill="#e63946" stroke="#fff8d6" stroke-width="2" />
-            <text y="5" text-anchor="middle" font-size="14">🎅</text>
-          </g>
-        </svg>
+      <div class="tracker-map-wrap" id="tracker-map-wrap">
+        <div class="tracker-map-controls" aria-label="Map controls">
+          <button type="button" class="map-ctrl-btn" id="map-zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+          <button type="button" class="map-ctrl-btn" id="map-zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
+          <button type="button" class="map-ctrl-btn" id="map-center-santa" title="Fly to Santa" aria-label="Center on Santa">🎅</button>
+          <button type="button" class="map-ctrl-btn" id="map-zoom-reset" title="World view" aria-label="Reset map view">↺</button>
+          <button type="button" class="map-ctrl-btn" id="map-style-toggle" title="Switch Dark / Light map" aria-label="Toggle map style">🌙</button>
+          <span class="map-zoom-badge" id="map-zoom-badge">z4</span>
+        </div>
+        <div id="santa-leaflet-map" class="santa-leaflet-map" role="img" aria-label="Interactive world map tracking Santa's sleigh route"></div>
       </div>
 
       <div class="tracker-stats">
@@ -1549,14 +1475,9 @@
           <small id="tracker-coords" class="tracker-stat-sub">Fetching live coordinates</small>
         </div>
         <div class="tracker-stat-box">
-          <span class="tracker-stat-label">Next Stop</span>
+          <span class="tracker-stat-label" id="tracker-next-label">Next Stop</span>
           <strong id="tracker-next-stop">--</strong>
           <small id="tracker-eta" class="tracker-stat-sub">Awaiting route feed</small>
-        </div>
-        <div class="tracker-stat-box">
-          <span class="tracker-stat-label">Presents Delivered</span>
-          <strong id="tracker-gifts">--</strong>
-          <small id="tracker-gifts-sub" class="tracker-stat-sub">Google Santa API</small>
         </div>
         <div class="tracker-stat-box">
           <span class="tracker-stat-label" id="tracker-weather-label">Weather @ Santa</span>
@@ -1684,6 +1605,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="script.js"></script>
 </body>
 

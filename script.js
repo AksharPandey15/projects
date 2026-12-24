@@ -449,6 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") closeSantaTracker();
     });
+    initSantaMapZoom();
 
     const countdownPill = document.getElementById("santa-countdown-pill");
     const statusLine = document.getElementById("santa-status-line");
@@ -1516,68 +1517,68 @@ const liveTrackerState = {
     }
 };
 
-            function escapeTrackerText(str) {
-                return String(str ?? "")
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;");
-    }
+function escapeTrackerText(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
 
-    function latLngToSvg(lat, lng) {
-        const x = Math.max(0, Math.min(900, (lng + 180) * 2.5));
-        const y = Math.max(0, Math.min(420, (90 - lat) * 2.8));
-        return { x, y };
-    }
+function latLngToSvg(lat, lng) {
+    const x = Math.max(0, Math.min(900, (lng + 180) * 2.5));
+    const y = Math.max(0, Math.min(420, (90 - lat) * 2.8));
+    return { x, y };
+}
 
-    function wmoWeatherLabel(code) {
-        if (code === 0) return "Clear sky";
-        if (code <= 3) return "Partly cloudy";
-        if (code === 45 || code === 48) return "Freezing fog";
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "Rain / sleet";
-        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "Snowfall ❄️";
-        if (code >= 95) return "Stormy";
-        return "Polar air";
-    }
+function wmoWeatherLabel(code) {
+    if (code === 0) return "Clear sky";
+    if (code <= 3) return "Partly cloudy";
+    if (code === 45 || code === 48) return "Freezing fog";
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "Rain / sleet";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "Snowfall ❄️";
+    if (code >= 95) return "Stormy";
+    return "Polar air";
+}
 
-    function formatDurationShort(ms) {
-        const totalSec = Math.max(0, Math.floor(ms / 1000));
-        const h = Math.floor(totalSec / 3600);
-        const m = Math.floor((totalSec % 3600) / 60);
-        const s = totalSec % 60;
-        if (h >= 24) return `${Math.floor(h / 24)}d ${h % 24}h ${m}m`;
-        return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
-    }
+function formatDurationShort(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (h >= 24) return `${Math.floor(h / 24)}d ${h % 24}h ${m}m`;
+    return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+}
 
-    async function fetchJsonWithTimeout(url, timeoutMs = 7000) {
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-        try {
-            const res = await fetch(url, {
-                method: "GET",
-                mode: "cors",
-                cache: "no-store",
-                signal: controller ? controller.signal : undefined
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return await res.json();
-        } finally {
-            if (timer) clearTimeout(timer);
+async function fetchJsonWithTimeout(url, timeoutMs = 7000) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+        const res = await fetch(url, {
+            method: "GET",
+            mode: "cors",
+            cache: "no-store",
+            signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+function setFeedPill(id, state, label) {
+    liveTrackerState.feeds[id] = { state, label };
+    const pill = document.getElementById(`feed-${id}`);
+    const text = document.getElementById(`feed-${id}-status`);
+    if (pill) {
+        pill.classList.remove("live", "warn", "error");
+        if (state === "live" || state === "warn" || state === "error") {
+            pill.classList.add(state);
         }
-        }
-
-        function setFeedPill(id, state, label) {
-            liveTrackerState.feeds[id] = { state, label };
-            const pill = document.getElementById(`feed-${id}`);
-            const text = document.getElementById(`feed-${id}-status`);
-            if (pill) {
-                pill.classList.remove("live", "warn", "error");
-                if (state === "live" || state === "warn" || state === "error") {
-                    pill.classList.add(state);
-                }
-            }
-                if (text) text.textContent = label;
-            }
+    }
+    if (text) text.textContent = label;
+}
 
 function normalizeGoogleDestinations(rawDestinations, liveInfo = null) {
     if (!Array.isArray(rawDestinations) || rawDestinations.length === 0) return { list: [], routeYear: null, liveSynced: false };
@@ -1598,7 +1599,7 @@ function normalizeGoogleDestinations(rawDestinations, liveInfo = null) {
                 lng,
                 arrival: arr,
                 departure: dep,
-                presentsDelivered: Number(d.presentsDelivered) || 0,
+                population: Number(d.population) || 0,
                 altitude: d.details && typeof d.details.altitude === "number" ? d.details.altitude : null,
                 tempC: d.details && d.details.weather && typeof d.details.weather.tempC === "number" ? d.details.weather.tempC : null
             };
@@ -1607,22 +1608,34 @@ function normalizeGoogleDestinations(rawDestinations, liveInfo = null) {
 
     if (parsed.length === 0) return { list: [], routeYear: null, liveSynced: false };
 
-    // Anchor route onto Google's live takeoff + duration timestamps from /info.
-    // Google's /info takeoff can sit ~1 min before the top-of-the-hour departure (e.g. 09:59:03Z vs 10:00:00Z).
+    // Anchor route onto Google's live takeoff timestamp from /info using a PURE time shift (never scale by baseSpan —
+    // Google's final resting stop can have a departure timestamp far in the future, which compresses the whole flight!).
     const rawTakeoff = liveInfo && Number.isFinite(Number(liveInfo.takeoff)) ? Number(liveInfo.takeoff) : null;
     const takeoff = rawTakeoff ? Math.ceil(rawTakeoff / 60000) * 60000 : null;
     const duration = liveInfo && Number.isFinite(Number(liveInfo.duration)) && Number(liveInfo.duration) > 0
         ? Number(liveInfo.duration)
-        : null;
+        : 90000000;
 
-    if (takeoff && duration && parsed.length >= 2) {
-        const baseStart = parsed[0].departure || parsed[0].arrival;
-        const baseEnd = parsed[parsed.length - 1].departure;
-        const baseSpan = Math.max(1, baseEnd - baseStart);
+    if (takeoff && parsed.length >= 2) {
+        parsed.sort((a, b) => a.arrival - b.arrival);
+        const firstStop = parsed[0];
+        const baseStart = (firstStop.departure >= firstStop.arrival && (firstStop.departure - firstStop.arrival) <= 6 * 3600 * 1000)
+            ? firstStop.departure
+            : firstStop.arrival;
+        const offset = takeoff - baseStart;
+
         parsed.forEach((s) => {
-            s.arrival = takeoff + ((s.arrival - baseStart) / baseSpan) * duration;
-            s.departure = takeoff + ((s.departure - baseStart) / baseSpan) * duration;
+            s.arrival += offset;
+            s.departure += offset;
         });
+
+        // Cap the final resting stop's departure to takeoff + duration so it never runs past mission end
+        const lastStop = parsed[parsed.length - 1];
+        const missionEnd = takeoff + duration;
+        if (lastStop.departure > missionEnd || lastStop.departure < lastStop.arrival) {
+            lastStop.departure = Math.max(lastStop.arrival, missionEnd);
+        }
+
         return { list: parsed, routeYear: new Date(takeoff).getUTCFullYear(), liveSynced: true };
     }
 
@@ -1651,230 +1664,448 @@ function computeRealSantaPosition() {
             label: liveTrackerState.staleRouteYearSeen ? `Waiting for ${new Date(now).getUTCFullYear()} live route` : "Waiting for Google Santa API",
             nextLabel: takeoffMs && takeoffMs > now ? "Scheduled takeoff" : "North Pole Village",
             etaMs: takeoffMs && takeoffMs > now ? takeoffMs - now : null,
-            presents: null,
             segIdx: -1
         };
     }
 
-                const first = list[0];
-                const last = list[list.length - 1];
+    const first = list[0];
+    const last = list[list.length - 1];
+    const infoDuration = liveTrackerState.googleInfo && Number(liveTrackerState.googleInfo.duration) > 0
+        ? Number(liveTrackerState.googleInfo.duration)
+        : 90000000;
+    const missionEnd = first.departure + infoDuration;
 
-                if (now < first.departure) {
-                    const nextStop = list[1] || first;
-                    return {
-                        phase: "preflight",
-                        source: "Google Santa API",
-                        lat: first.lat,
-                        lng: first.lng,
-                        label: `${first.city}${first.region ? ", " + first.region : ""}`,
-                        nextLabel: `${nextStop.city}${nextStop.region ? ", " + nextStop.region : ""}`,
-                        etaMs: first.departure - now,
-                        presents: 0,
-                        segIdx: 0
-                    };
-                }
+    if (now < first.departure) {
+        const nextStop = list[1] || first;
+        return {
+            phase: "preflight",
+            source: "Google Santa API",
+            lat: first.lat,
+            lng: first.lng,
+            label: `${first.city}${first.region ? ", " + first.region : ""}`,
+            nextLabel: `${nextStop.city}${nextStop.region ? ", " + nextStop.region : ""}`,
+            etaMs: first.departure - now,
+            segIdx: 0
+        };
+    }
 
-                if (now >= last.departure) {
-                    return {
-                        phase: "complete",
-                        source: "Google Santa API",
-                        lat: last.lat,
-                        lng: last.lng,
-                        label: `${last.city}${last.region ? ", " + last.region : ""}`,
-                        nextLabel: "Mission Complete",
-                        etaMs: null,
-                        presents: last.presentsDelivered,
-                        segIdx: list.length - 1
-                    };
-                }
+    if (now >= last.arrival && now >= missionEnd) {
+        return {
+            phase: "complete",
+            source: "Google Santa API",
+            lat: last.lat,
+            lng: last.lng,
+            label: `${last.city}${last.region ? ", " + last.region : ""}`,
+            nextLabel: "Mission Complete",
+            etaMs: null,
+            segIdx: list.length - 1
+        };
+    }
 
-                for (let i = 0; i < list.length; i++) {
-                    const stop = list[i];
-                    if (now >= stop.arrival && now <= stop.departure) {
-                        const nextStop = list[i + 1] || stop;
-                        return {
-                            phase: "stopped",
-                            source: "Google Santa API",
-                            lat: stop.lat,
-                            lng: stop.lng,
-                            label: `${stop.city}${stop.region ? ", " + stop.region : ""}`,
-                            nextLabel: `${nextStop.city}${nextStop.region ? ", " + nextStop.region : ""}`,
-                            etaMs: Math.max(0, nextStop.arrival - now),
-                            presents: stop.presentsDelivered,
-                            segIdx: i
-                        };
-                    }
-                    const nextStop = list[i + 1];
-                    if (nextStop && now > stop.departure && now < nextStop.arrival) {
-                        const frac = (now - stop.departure) / Math.max(1, nextStop.arrival - stop.departure);
-                        // Shortest longitude interpolation across the antimeridian
-                        let dLng = nextStop.lng - stop.lng;
-                        if (dLng > 180) dLng -= 360;
-                        if (dLng < -180) dLng += 360;
-                        let lng = stop.lng + dLng * frac;
-                        if (lng > 180) lng -= 360;
-                        if (lng < -180) lng += 360;
-                        const lat = stop.lat + (nextStop.lat - stop.lat) * frac;
-                        const presents = Math.round(stop.presentsDelivered + (nextStop.presentsDelivered - stop.presentsDelivered) * frac);
-                        return {
-                            phase: "transit",
-                            source: "Google Santa API",
-                            lat,
-                            lng,
-                            label: `En route from ${stop.city}`,
-                            nextLabel: `${nextStop.city}${nextStop.region ? ", " + nextStop.region : ""}`,
-                            etaMs: nextStop.arrival - now,
-                            presents,
-                            segIdx: i
-                        };
-                    }
-                }
+    for (let i = 0; i < list.length; i++) {
+        const stop = list[i];
+        if (now >= stop.arrival && now <= stop.departure) {
+            const isFinalStop = i === list.length - 1;
+            const nextStop = isFinalStop ? stop : list[i + 1];
+            return {
+                phase: "stopped",
+                source: "Google Santa API",
+                lat: stop.lat,
+                lng: stop.lng,
+                label: `${stop.city}${stop.region ? ", " + stop.region : ""}`,
+                nextLabel: isFinalStop ? "Back at Santa's Village" : `${nextStop.city}${nextStop.region ? ", " + nextStop.region : ""}`,
+                isFinalStop,
+                departMs: Math.max(0, stop.departure - now),
+                flightMs: isFinalStop ? 0 : Math.max(0, nextStop.arrival - stop.departure),
+                etaMs: null,
+                segIdx: i
+            };
+        }
+        const nextStop = list[i + 1];
+        if (nextStop && now > stop.departure && now < nextStop.arrival) {
+            const frac = (now - stop.departure) / Math.max(1, nextStop.arrival - stop.departure);
+            // Great-circle spherical interpolation so polar tracks (e.g. North Pole → Chukchi Sea → Provideniya)
+            // match Google's real globe curve instead of sagging in Mercator.
+            const gp = slerpLatLng(stop.lat, stop.lng, nextStop.lat, nextStop.lng, frac);
+            const lat = gp.lat;
+            const lng = gp.lng;
+            return {
+                phase: "transit",
+                source: "Google Santa API",
+                lat,
+                lng,
+                label: `En route from ${stop.city}`,
+                nextLabel: `${nextStop.city}${nextStop.region ? ", " + nextStop.region : ""}`,
+                etaMs: nextStop.arrival - now,
+                segIdx: i
+            };
+        }
+    }
 
-                return {
-                    phase: "preflight",
-                    source: "Google Santa API",
-                    lat: first.lat,
-                    lng: first.lng,
-                    label: first.city,
-                    nextLabel: list[1] ? list[1].city : first.city,
-                    etaMs: null,
-                    presents: first.presentsDelivered,
-                    segIdx: 0
-                };
+    return {
+        phase: "preflight",
+        source: "Google Santa API",
+        lat: first.lat,
+        lng: first.lng,
+        label: first.city,
+        nextLabel: list[1] ? list[1].city : first.city,
+        etaMs: null,
+        segIdx: 0
+    };
+}
+
+// Spherical linear interpolation (great-circle) between two lat/lng points
+function slerpLatLng(lat1, lng1, lat2, lng2, t) {
+    const toRad = Math.PI / 180;
+    const toDeg = 180 / Math.PI;
+    const p1 = lat1 * toRad;
+    const l1 = lng1 * toRad;
+    const p2 = lat2 * toRad;
+    const l2 = lng2 * toRad;
+
+    const x1 = Math.cos(p1) * Math.cos(l1);
+    const y1 = Math.cos(p1) * Math.sin(l1);
+    const z1 = Math.sin(p1);
+    const x2 = Math.cos(p2) * Math.cos(l2);
+    const y2 = Math.cos(p2) * Math.sin(l2);
+    const z2 = Math.sin(p2);
+
+    const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
+    const omega = Math.acos(dot);
+    if (omega < 1e-6) return { lat: lat1, lng: lng1 };
+
+    const sinO = Math.sin(omega);
+    const a = Math.sin((1 - t) * omega) / sinO;
+    const b = Math.sin(t * omega) / sinO;
+    const x = a * x1 + b * x2;
+    const y = a * y1 + b * y2;
+    const z = a * z1 + b * z2;
+
+    return {
+        lat: Math.atan2(z, Math.sqrt(x * x + y * y)) * toDeg,
+        lng: Math.atan2(y, x) * toDeg
+    };
+}
+
+// Leaflet real geographic map state
+let santaLeafletMap = null;
+let santaTileLayer = null;
+let santaMapStyle = "light"; // 'light' (Esri World Street Map, no key) | 'dark' (OSM night filter, no key)
+let santaRouteBgLayer = null;
+let santaRouteActiveLayer = null;
+let santaStopsLayer = null;
+let santaMarker = null;
+let issMarker = null;
+let lastRouteSignature = "";
+let hasAutoFocusedSanta = false;
+let lastMapZoom = 4;
+
+const MAP_TILE_LAYERS = {
+    light: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        attr: "Tiles &copy; Esri &mdash; OpenStreetMap contributors"
+    },
+    dark: {
+        url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        attr: "&copy; OpenStreetMap contributors"
+    }
+};
+
+function updateZoomBadge() {
+    const badge = document.getElementById("map-zoom-badge");
+    if (badge && santaLeafletMap) {
+        badge.textContent = `z${santaLeafletMap.getZoom()}`;
+    }
+}
+
+// Keep longitudes continuous across the ±180° dateline when building Leaflet polylines
+function buildUnwrappedRouteCoords(stops, extraStop = null) {
+    const pts = extraStop ? stops.concat([extraStop]) : stops;
+    if (!pts.length) return [];
+    const out = [];
+    let prevLng = pts[0].lng;
+    let offset = 0;
+    for (let i = 0; i < pts.length; i++) {
+        let lng = pts[i].lng;
+        if (i > 0) {
+            const diff = lng - prevLng;
+            if (diff > 180) offset -= 360;
+            else if (diff < -180) offset += 360;
+        }
+        prevLng = lng;
+        out.push([pts[i].lat, lng + offset]);
+    }
+    return out;
+}
+
+function centerMapOnSanta(targetZoom = 4) {
+    if (!santaLeafletMap) return;
+    const pos = computeRealSantaPosition();
+    santaLeafletMap.flyTo([pos.lat, pos.lng], Math.max(2, Math.min(12, targetZoom)), { duration: 0.7 });
+}
+
+function resetMapView() {
+    if (!santaLeafletMap) return;
+    santaLeafletMap.flyTo([25, 0], 2, { duration: 0.6 });
+}
+
+function toggleMapStyle() {
+    if (!santaLeafletMap || typeof L === "undefined") return;
+    santaMapStyle = santaMapStyle === "light" ? "dark" : "light";
+    const styleBtn = document.getElementById("map-style-toggle");
+    if (styleBtn) {
+        styleBtn.textContent = santaMapStyle === "light" ? "🌙" : "☀️";
+        styleBtn.title = santaMapStyle === "light" ? "Switch to Dark Map" : "Switch to Light Map";
+    }
+    const mapContainer = document.getElementById("santa-leaflet-map");
+    if (mapContainer) {
+        mapContainer.classList.toggle("map-dark-tiles", santaMapStyle === "dark");
+    }
+    if (santaTileLayer) santaLeafletMap.removeLayer(santaTileLayer);
+    const cfg = MAP_TILE_LAYERS[santaMapStyle];
+    santaTileLayer = L.tileLayer(cfg.url, {
+        attribution: cfg.attr,
+        maxZoom: 14,
+        minZoom: 1
+    }).addTo(santaLeafletMap);
+    lastRouteSignature = "";
+    renderSantaTrackerMap();
+}
+
+function ensureLeafletMap() {
+    const container = document.getElementById("santa-leaflet-map");
+    if (!container) return null;
+    if (typeof L === "undefined") {
+        if (!container.dataset.fallbackShown) {
+            container.dataset.fallbackShown = "1";
+            container.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#bfd3ea;font-family:'Space Grotesk',sans-serif;padding:20px;text-align:center;">Real map tiles couldn't load (check internet connection). Live telemetry below is still active.</div>`;
+        }
+        return null;
+    }
+    if (santaLeafletMap) return santaLeafletMap;
+
+    santaLeafletMap = L.map(container, {
+        center: [69, -175],
+        zoom: 4,
+        minZoom: 1,
+        maxZoom: 14,
+        zoomControl: false,
+        worldCopyJump: true,
+        preferCanvas: true
+    });
+
+    const cfg = MAP_TILE_LAYERS[santaMapStyle];
+    santaTileLayer = L.tileLayer(cfg.url, {
+        attribution: cfg.attr,
+        maxZoom: 14,
+        minZoom: 1
+    }).addTo(santaLeafletMap);
+
+    santaRouteBgLayer = L.layerGroup().addTo(santaLeafletMap);
+    santaRouteActiveLayer = L.layerGroup().addTo(santaLeafletMap);
+    santaStopsLayer = L.layerGroup().addTo(santaLeafletMap);
+
+    santaLeafletMap.on("zoomend", updateZoomBadge);
+    updateZoomBadge();
+    return santaLeafletMap;
+}
+
+function initSantaMapZoom() {
+    const zoomInBtn = document.getElementById("map-zoom-in");
+    const zoomOutBtn = document.getElementById("map-zoom-out");
+    const centerBtn = document.getElementById("map-center-santa");
+    const resetBtn = document.getElementById("map-zoom-reset");
+    const styleBtn = document.getElementById("map-style-toggle");
+
+    if (zoomInBtn) zoomInBtn.addEventListener("click", () => { if (santaLeafletMap) santaLeafletMap.zoomIn(); });
+    if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => { if (santaLeafletMap) santaLeafletMap.zoomOut(); });
+    if (centerBtn) centerBtn.addEventListener("click", () => centerMapOnSanta(Math.max(4, santaLeafletMap ? santaLeafletMap.getZoom() : 4)));
+    if (resetBtn) resetBtn.addEventListener("click", resetMapView);
+    if (styleBtn) styleBtn.addEventListener("click", toggleMapStyle);
+}
+
+function renderSantaTrackerMap() {
+    const modeLabel = document.getElementById("tracker-mode-label");
+    const locEl = document.getElementById("tracker-location");
+    const coordsEl = document.getElementById("tracker-coords");
+    const nextLabelEl = document.getElementById("tracker-next-label");
+    const nextEl = document.getElementById("tracker-next-stop");
+    const etaEl = document.getElementById("tracker-eta");
+    const weatherEl = document.getElementById("tracker-weather");
+    const weatherSubEl = document.getElementById("tracker-weather-sub");
+    const updatedEl = document.getElementById("tracker-updated");
+
+    const pos = computeRealSantaPosition();
+    const list = liveTrackerState.destinations;
+    const map = ensureLeafletMap();
+
+    if (map && typeof L !== "undefined") {
+        // Draw full route & city markers only when route dataset changes (smooth 60fps!)
+        const sig = list.length ? `${list.length}:${list[0].id}:${list[list.length - 1].id}:${pos.segIdx}` : "empty";
+        if (sig !== lastRouteSignature) {
+            lastRouteSignature = sig;
+            santaRouteBgLayer.clearLayers();
+            santaRouteActiveLayer.clearLayers();
+            santaStopsLayer.clearLayers();
+
+            if (list.length > 0) {
+                const bgCoords = buildUnwrappedRouteCoords(list);
+                L.polyline(bgCoords, {
+                    color: santaMapStyle === "light" ? "#334155" : "#ffd166",
+                    weight: 2,
+                    opacity: santaMapStyle === "light" ? 0.35 : 0.28,
+                    dashArray: "6 7"
+                }).addTo(santaRouteBgLayer);
+
+                list.forEach((stop, i) => {
+                    const visited = pos.phase === "complete" || (pos.segIdx >= 0 && i <= pos.segIdx && pos.phase !== "preflight");
+                    const label = `${stop.city}${stop.region ? ", " + stop.region : ""}`;
+                    L.circleMarker([stop.lat, stop.lng], {
+                        radius: visited ? 4 : 2.6,
+                        color: visited ? "#c1121f" : "#1e293b",
+                        weight: 1,
+                        fillColor: visited ? "#ffd166" : "#64748b",
+                        fillOpacity: visited ? 0.95 : 0.65
+                    }).bindTooltip(label, { direction: "top", offset: [0, -4] }).addTo(santaStopsLayer);
+                });
             }
+        }
 
-            function buildRoutePathD(stops) {
-                let d = "";
-                let prevX = null;
-                for (let i = 0; i < stops.length; i++) {
-                    const pt = latLngToSvg(stops[i].lat, stops[i].lng);
-                    if (prevX === null || Math.abs(pt.x - prevX) > 450) {
-                        d += `M${pt.x.toFixed(1)},${pt.y.toFixed(1)} `;
-                    } else {
-                        d += `L${pt.x.toFixed(1)},${pt.y.toFixed(1)} `;
-                    }
-                    prevX = pt.x;
-                }
-                return d.trim();
+        // Update active completed path up to Santa's live coordinate
+        santaRouteActiveLayer.clearLayers();
+        if (list.length > 0 && pos.phase !== "preflight" && pos.phase !== "offline") {
+            const doneStops = pos.phase === "complete"
+                ? list
+                : list.slice(0, pos.segIdx + 1);
+            const activeCoords = pos.phase === "complete"
+                ? buildUnwrappedRouteCoords(doneStops)
+                : buildUnwrappedRouteCoords(doneStops, { lat: pos.lat, lng: pos.lng });
+            if (activeCoords.length >= 2) {
+                L.polyline(activeCoords, {
+                    color: "#e63946",
+                    weight: 3.5,
+                    opacity: 0.92
+                }).addTo(santaRouteActiveLayer);
             }
+        }
 
-            function renderSantaTrackerMap() {
-                const bgPath = document.getElementById("santa-route-bg");
-                const activePath = document.getElementById("santa-route-active");
-                const stopsGroup = document.getElementById("santa-map-stops");
-                const marker = document.getElementById("santa-map-marker");
-                const modeLabel = document.getElementById("tracker-mode-label");
-                const locEl = document.getElementById("tracker-location");
-                const coordsEl = document.getElementById("tracker-coords");
-                const nextEl = document.getElementById("tracker-next-stop");
-                const etaEl = document.getElementById("tracker-eta");
-                const giftsEl = document.getElementById("tracker-gifts");
-                const giftsSubEl = document.getElementById("tracker-gifts-sub");
-                const weatherEl = document.getElementById("tracker-weather");
-                const weatherSubEl = document.getElementById("tracker-weather-sub");
-                const updatedEl = document.getElementById("tracker-updated");
+        // Update Santa live marker (unwrapped cleanly to match current view!)
+        const santaIcon = L.divIcon({
+            className: "santa-leaflet-icon",
+            html: `<div class="leaflet-santa-pin"><div class="leaflet-santa-pulse"></div><div class="leaflet-santa-badge">🎅</div></div>`,
+            iconSize: [44, 44],
+            iconAnchor: [22, 22]
+        });
+        if (!santaMarker) {
+            santaMarker = L.marker([pos.lat, pos.lng], { icon: santaIcon, zIndexOffset: 1000 }).addTo(map);
+            santaMarker.bindTooltip(`${pos.label} • ${pos.lat.toFixed(2)}°, ${pos.lng.toFixed(2)}°`, { direction: "top", offset: [0, -18] });
+        } else {
+            santaMarker.setLatLng([pos.lat, pos.lng]);
+            santaMarker.setTooltipContent(`${pos.label} • ${pos.lat.toFixed(2)}°, ${pos.lng.toFixed(2)}°`);
+        }
 
-                if (!bgPath || !activePath || !stopsGroup || !marker) return;
+        // First real fix: center map cleanly around Santa like Google Santa Tracker!
+        if (!hasAutoFocusedSanta && list.length > 0) {
+            hasAutoFocusedSanta = true;
+            map.setView([pos.lat, pos.lng], 4);
+            updateZoomBadge();
+        }
 
-                const pos = computeRealSantaPosition();
-                const list = liveTrackerState.destinations;
+        // Update live ISS marker
+        if (liveTrackerState.iss) {
+            const iss = liveTrackerState.iss;
+            const issTitle = `ISS Live • ${iss.lat.toFixed(1)}°, ${iss.lng.toFixed(1)}° • ${Math.round(iss.altKm)} km • ${Math.round(iss.velKmh).toLocaleString()} km/h`;
+            if (!issMarker) {
+                const issIcon = L.divIcon({
+                    className: "iss-leaflet-icon",
+                    html: `<div class="leaflet-iss-pin">🛰️</div>`,
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+                issMarker = L.marker([iss.lat, iss.lng], { icon: issIcon, zIndexOffset: 500 }).addTo(map);
+                issMarker.bindTooltip(issTitle, { direction: "top", offset: [0, -12] });
+            } else {
+                issMarker.setLatLng([iss.lat, iss.lng]);
+                issMarker.setTooltipContent(issTitle);
+            }
+        }
+    }
 
-                // Route & stops from real Google Santa Tracker destinations JSON
-                if (list.length > 0) {
-                    bgPath.setAttribute("d", buildRoutePathD(list));
-                    if (pos.phase === "preflight" || pos.phase === "offline") {
-                        activePath.setAttribute("d", "");
-                    } else if (pos.phase === "complete") {
-                        activePath.setAttribute("d", buildRoutePathD(list));
-                    } else if (pos.segIdx >= 0) {
-                        const done = list.slice(0, pos.segIdx + 1).concat([{ lat: pos.lat, lng: pos.lng }]);
-                        activePath.setAttribute("d", buildRoutePathD(done));
-                    }
+    if (modeLabel) {
+        if (pos.phase === "radar") modeLabel.textContent = `LIVE RADAR • ${pos.source.toUpperCase()}`;
+        else if (pos.phase === "stopped") modeLabel.textContent = "LIVE • AT STOP";
+        else if (pos.phase === "transit") modeLabel.textContent = "LIVE • IN FLIGHT";
+        else if (pos.phase === "complete") modeLabel.textContent = "ROUTE COMPLETE";
+        else if (pos.phase === "preflight") modeLabel.textContent = "PRE-FLIGHT • STANDBY";
+        else modeLabel.textContent = "FEEDS UNAVAILABLE";
+    }
 
-                        // Thin out markers cleanly if Google route has hundreds of stops
-                        const stride = list.length > 60 ? Math.ceil(list.length / 45) : 1;
-                        let dotsHtml = "";
-                        for (let i = 0; i < list.length; i += stride) {
-                            const stop = list[i];
-                            const pt = latLngToSvg(stop.lat, stop.lng);
-                            const visited = pos.phase === "complete" || (pos.segIdx >= 0 && i <= pos.segIdx && pos.phase !== "preflight");
-                            const color = visited ? "#ffd166" : "rgba(255,255,255,0.45)";
-                            const title = escapeTrackerText(`${stop.city}${stop.region ? ", " + stop.region : ""}`);
-                            dotsHtml += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${visited ? 3.2 : 2.1}" fill="${color}"><title>${title}</title></circle>`;
-                        }
-                        stopsGroup.innerHTML = dotsHtml;
-                    } else {
-                        bgPath.setAttribute("d", "");
-                        activePath.setAttribute("d", "");
-                        stopsGroup.innerHTML = "";
-                    }
+    if (locEl) locEl.textContent = pos.label;
+    if (coordsEl) {
+        if (pos.phase === "stopped") {
+            coordsEl.textContent = `${pos.lat.toFixed(2)}°, ${pos.lng.toFixed(2)}° • Delivering gifts`;
+        } else {
+            coordsEl.textContent = `${pos.lat.toFixed(2)}°, ${pos.lng.toFixed(2)}° • ${pos.source}`;
+        }
+    }
+    if (pos.phase === "stopped" && typeof pos.departMs === "number") {
+        const depSec = Math.max(0, Math.ceil(pos.departMs / 1000));
+        const depH = Math.floor(depSec / 3600);
+        const depM = Math.floor((depSec % 3600) / 60);
+        const depS = String(depSec % 60).padStart(2, "0");
+        const departText = depH > 0 ? `${depH}h ${String(depM).padStart(2, "0")}m ${depS}s` : `${depM}:${depS}`;
 
-                        // Real-time ISS orbital position (api.wheretheiss.at)
-                        const issGroup = document.getElementById("santa-map-iss");
-                        if (issGroup) {
-                            if (liveTrackerState.iss) {
-                                const iss = liveTrackerState.iss;
-                                const pt = latLngToSvg(iss.lat, iss.lng);
-                                const title = escapeTrackerText(`ISS Live • ${iss.lat.toFixed(1)}°, ${iss.lng.toFixed(1)}° • Alt ${Math.round(iss.altKm)} km • ${Math.round(iss.velKmh).toLocaleString()} km/h`);
-                                issGroup.innerHTML = `<g transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})"><circle r="9" fill="rgba(103,212,255,0.22)" stroke="#67d4ff" stroke-width="1.2"><title>${title}</title></circle><text y="4" text-anchor="middle" font-size="11"><title>${title}</title>🛰️</text></g>`;
-                            } else {
-                                issGroup.innerHTML = "";
-                            }
-                        }
+        if (nextLabelEl) nextLabelEl.textContent = pos.isFinalStop ? "Final Stop" : "Departing In";
+        if (nextEl) nextEl.textContent = pos.isFinalStop ? pos.label : departText;
+        if (etaEl) {
+            if (pos.isFinalStop) {
+                etaEl.textContent = "Final delivery stop";
+            } else {
+                const flightSec = Math.max(0, Math.ceil((pos.flightMs || 0) / 1000));
+                const fH = Math.floor(flightSec / 3600);
+                const fM = Math.floor((flightSec % 3600) / 60);
+                const fS = String(flightSec % 60).padStart(2, "0");
+                const flightText = fH > 0 ? `${fH}h ${String(fM).padStart(2, "0")}m ${fS}s` : `${fM}:${fS}`;
+                etaEl.textContent = `Next: ${pos.nextLabel}${flightSec > 0 ? ` • ${flightText} flight` : ""}`;
+            }
+        }
+    } else {
+        if (nextLabelEl) nextLabelEl.textContent = "Next Stop";
+        if (nextEl) nextEl.textContent = pos.nextLabel;
+        if (etaEl) {
+            if (pos.etaMs !== null) {
+                etaEl.textContent = pos.phase === "preflight"
+                    ? `Departing in ${formatDurationShort(pos.etaMs)}`
+                    : `Arriving in ${formatDurationShort(pos.etaMs)}`;
+            } else if (pos.phase === "complete") {
+                etaEl.textContent = "Safely back at North Pole";
+            } else if (pos.phase === "radar") {
+                etaEl.textContent = "Direct transponder fix";
+            } else {
+                etaEl.textContent = "Check feed status below";
+            }
+        }
+    }
 
-                        const markerPt = latLngToSvg(pos.lat, pos.lng);
-                        const safeX = Math.max(20, Math.min(880, markerPt.x));
-                        const safeY = Math.max(20, Math.min(400, markerPt.y));
-                        marker.setAttribute("transform", `translate(${safeX.toFixed(1)}, ${safeY.toFixed(1)})`);
+    if (weatherEl && weatherSubEl) {
+        if (liveTrackerState.weather) {
+            const w = liveTrackerState.weather;
+            weatherEl.textContent = `${Math.round(w.tempC)}°C • ${wmoWeatherLabel(w.code)}`;
+            weatherSubEl.textContent = `Wind ${Math.round(w.windKmh)} km/h (Open-Meteo)`;
+        } else {
+            weatherEl.textContent = liveTrackerState.feeds.weather.state === "error" ? "Unavailable" : "Loading…";
+            weatherSubEl.textContent = "Open-Meteo live";
+        }
+    }
 
-                            if (modeLabel) {
-                                if (pos.phase === "radar") modeLabel.textContent = `LIVE RADAR • ${pos.source.toUpperCase()}`;
-                                else if (pos.phase === "transit" || pos.phase === "stopped") modeLabel.textContent = "LIVE • IN FLIGHT";
-                                else if (pos.phase === "complete") modeLabel.textContent = "ROUTE COMPLETE";
-                                else if (pos.phase === "preflight") modeLabel.textContent = "PRE-FLIGHT • STANDBY";
-                                else modeLabel.textContent = "FEEDS UNAVAILABLE";
-                            }
+    if (updatedEl) {
+        updatedEl.textContent = liveTrackerState.lastSync
+            ? `Last sync: ${liveTrackerState.lastSync.toLocaleTimeString()}`
+            : "Last sync: --";
+    }
+}
 
-                                if (locEl) locEl.textContent = pos.label;
-                                if (coordsEl) coordsEl.textContent = `${pos.lat.toFixed(2)}°, ${pos.lng.toFixed(2)}° • ${pos.source}`;
-                                if (nextEl) nextEl.textContent = pos.nextLabel;
-                                if (etaEl) {
-                                    if (pos.etaMs !== null) etaEl.textContent = `ETA: ${formatDurationShort(pos.etaMs)}`;
-                                    else if (pos.phase === "complete") etaEl.textContent = "Safely back at North Pole";
-                                    else if (pos.phase === "radar") etaEl.textContent = "Direct transponder fix";
-                                    else etaEl.textContent = "Check feed status below";
-                                }
-
-                                if (giftsEl) {
-                                    giftsEl.textContent = pos.presents !== null ? pos.presents.toLocaleString() : "Unavailable";
-                                }
-                                if (giftsSubEl) {
-                                    if (list.length > 0) {
-                                        giftsSubEl.textContent = `${list.length} stops in route JSON`;
-                                    } else {
-                                        giftsSubEl.textContent = "Google Santa API offline";
-                                    }
-                                }
-
-                                if (weatherEl && weatherSubEl) {
-                                    if (liveTrackerState.weather) {
-                                        const w = liveTrackerState.weather;
-                                        weatherEl.textContent = `${Math.round(w.tempC)}°C • ${wmoWeatherLabel(w.code)}`;
-                                        weatherSubEl.textContent = `Wind ${Math.round(w.windKmh)} km/h (Open-Meteo)`;
-                                    } else {
-                                        weatherEl.textContent = liveTrackerState.feeds.weather.state === "error" ? "Unavailable" : "Loading…";
-                                        weatherSubEl.textContent = "Open-Meteo live";
-                                    }
-                                }
-
-                                if (updatedEl) {
-                                    updatedEl.textContent = liveTrackerState.lastSync
-                                        ? `Last sync: ${liveTrackerState.lastSync.toLocaleTimeString()}`
-                                        : "Last sync: --";
-                                }
-                            }
-
-async function fetchGoogleSantaFeed() {
+async function fetchGoogleSantaFeed(forceRouteReload = false) {
     setFeedPill("google", "idle", "Fetching latest…");
     const cacheBust = Date.now();
     const candidateUrls = [];
@@ -1882,12 +2113,14 @@ async function fetchGoogleSantaFeed() {
     liveTrackerState.staleRouteYearSeen = null;
 
     try {
+        const reqStart = Date.now();
         const info = await fetchJsonWithTimeout(`${GOOGLE_SANTA_INFO_BASE}&_=${cacheBust}`, 6500);
+        const reqEnd = Date.now();
         liveInfo = info;
         liveTrackerState.googleInfo = info;
 
         if (info && Number.isFinite(Number(info.now))) {
-            liveTrackerState.serverClockOffsetMs = Number(info.now) - Date.now();
+            liveTrackerState.serverClockOffsetMs = Number(info.now) - (reqStart + reqEnd) / 2;
         }
 
         const currentYear = new Date(getGoogleServerNow()).getUTCFullYear();
@@ -1914,7 +2147,25 @@ async function fetchGoogleSantaFeed() {
             candidateUrls.push(info.routeUrl);
         }
     } catch (e) {
-        // Still try fallback URL below
+        // Keep existing cached route if already loaded instead of wiping the map on a transient error
+        if (liveTrackerState.destinations.length > 0) {
+            setFeedPill("google", "warn", `Cached (${liveTrackerState.destinations.length} stops)`);
+            return;
+        }
+    }
+
+    // Avoid re-downloading the full 420-stop route JSON every 30s once loaded with the same URL
+    const primaryUrl = candidateUrls[0] || "";
+    if (
+        !forceRouteReload &&
+        liveTrackerState.destinations.length > 0 &&
+        primaryUrl &&
+        liveTrackerState.loadedRouteUrl === primaryUrl &&
+        liveInfo
+    ) {
+        const currentYear = new Date(getGoogleServerNow()).getUTCFullYear();
+        setFeedPill("google", "live", `LIVE (${currentYear} • ${liveTrackerState.destinations.length} stops)`);
+        return;
     }
 
     const currentYear = new Date(getGoogleServerNow()).getUTCFullYear();
@@ -1932,6 +2183,7 @@ async function fetchGoogleSantaFeed() {
             if (list.length === 0) continue;
             if (liveSynced || routeYear === currentYear) {
                 liveTrackerState.destinations = list;
+                liveTrackerState.loadedRouteUrl = rawUrl;
                 liveTrackerState.staleRouteYearSeen = null;
                 setFeedPill("google", "live", `LIVE (${routeYear} • ${list.length} stops)`);
                 return;
@@ -1944,7 +2196,12 @@ async function fetchGoogleSantaFeed() {
         }
     }
 
-    // Fallback when Google returned valid live takeoff metadata without route stops
+    // Preserve already-loaded stops on transient fetch failures
+    if (liveTrackerState.destinations.length > 0) {
+        setFeedPill("google", "warn", `Cached (${liveTrackerState.destinations.length} stops)`);
+        return;
+    }
+
     liveTrackerState.destinations = [];
     liveTrackerState.staleRouteYearSeen = sawOlderYear;
     if (liveInfo && Number.isFinite(Number(liveInfo.takeoff))) {
@@ -1958,27 +2215,27 @@ async function fetchGoogleSantaFeed() {
     }
 }
 
-                                                async function fetchWeatherAtSanta() {
-                                                    const pos = computeRealSantaPosition();
-                                                    const lat = Number(pos.lat.toFixed(2));
-                                                    const lng = Number(pos.lng.toFixed(2));
-                                                    setFeedPill("weather", "idle", "Fetching…");
-                                                    try {
-                                                        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,wind_speed_10m,snowfall,weather_code&timezone=UTC`;
-                                                        const data = await fetchJsonWithTimeout(url, 6500);
-                                                        if (!data || !data.current) throw new Error("No current weather");
-                                                        liveTrackerState.weather = {
-                                                            tempC: data.current.temperature_2m,
-                                                            windKmh: data.current.wind_speed_10m,
-                                                            snowfall: data.current.snowfall,
-                                                            code: data.current.weather_code
-                                                        };
-                                                        liveTrackerState.weatherCoordsKey = `${lat},${lng}`;
-                                                        setFeedPill("weather", "live", `LIVE (${Math.round(data.current.temperature_2m)}°C)`);
-                                                    } catch (e) {
-                                                        setFeedPill("weather", "error", "Unavailable");
-                                                    }
-                                                }
+async function fetchWeatherAtSanta() {
+    const pos = computeRealSantaPosition();
+    const lat = Number(pos.lat.toFixed(2));
+    const lng = Number(pos.lng.toFixed(2));
+    setFeedPill("weather", "idle", "Fetching…");
+    try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,wind_speed_10m,snowfall,weather_code&timezone=UTC`;
+        const data = await fetchJsonWithTimeout(url, 6500);
+        if (!data || !data.current) throw new Error("No current weather");
+        liveTrackerState.weather = {
+            tempC: data.current.temperature_2m,
+            windKmh: data.current.wind_speed_10m,
+            snowfall: data.current.snowfall,
+            code: data.current.weather_code
+        };
+        liveTrackerState.weatherCoordsKey = `${lat},${lng}`;
+        setFeedPill("weather", "live", `LIVE (${Math.round(data.current.temperature_2m)}°C)`);
+    } catch (e) {
+        setFeedPill("weather", "error", "Unavailable");
+    }
+}
 
 async function fetchIssLivePosition() {
     setFeedPill("iss", "idle", "Tracking…");
@@ -2023,7 +2280,7 @@ async function fetchAllSantaFeeds(manual = false) {
         refreshBtn.innerHTML = "<span>↻ Refreshing…</span>";
     }
 
-    await fetchGoogleSantaFeed();
+    await fetchGoogleSantaFeed(manual);
     await Promise.allSettled([
         fetchWeatherAtSanta(),
         fetchIssLivePosition(),
@@ -2041,320 +2298,324 @@ async function fetchAllSantaFeeds(manual = false) {
     if (manual) playTinyBell();
 }
 
-                                                function openSantaTracker() {
-                                                    const modal = document.getElementById("santa-tracker-modal");
-                                                    if (!modal) return;
-                                                    if (!isChristmasMode || isFunMode) {
-                                                        isFunMode = false;
-                                                        isChristmasMode = true;
-                                                        isChristmasDayPreview = !isChristmasEventWindow();
-                                                        applyVisualState(true);
-                                                    }
-                                                    trackerIsOpen = true;
-                                                    modal.classList.add("open");
-                                                    modal.setAttribute("aria-hidden", "false");
-                                                    renderSantaTrackerMap();
-                                                    fetchAllSantaFeeds(false);
+function openSantaTracker() {
+    const modal = document.getElementById("santa-tracker-modal");
+    if (!modal) return;
+    if (!isChristmasMode || isFunMode) {
+        isFunMode = false;
+        isChristmasMode = true;
+        isChristmasDayPreview = !isChristmasEventWindow();
+        applyVisualState(true);
+    }
+    trackerIsOpen = true;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    renderSantaTrackerMap();
+    if (santaLeafletMap) {
+        setTimeout(() => santaLeafletMap && santaLeafletMap.invalidateSize(), 60);
+        setTimeout(() => santaLeafletMap && santaLeafletMap.invalidateSize(), 340);
+    }
+    fetchAllSantaFeeds(false);
 
-                                                    if (trackerUpdateTimer) clearInterval(trackerUpdateTimer);
-                                                    trackerUpdateTimer = setInterval(renderSantaTrackerMap, 1000);
-                                                    if (trackerPollTimer) clearInterval(trackerPollTimer);
-                                                    trackerPollTimer = setInterval(() => {
-                                                        if (trackerIsOpen) fetchAllSantaFeeds(false);
-                                                    }, 30000);
-                                                }
+    if (trackerUpdateTimer) clearInterval(trackerUpdateTimer);
+    trackerUpdateTimer = setInterval(renderSantaTrackerMap, 1000);
+    if (trackerPollTimer) clearInterval(trackerPollTimer);
+    trackerPollTimer = setInterval(() => {
+        if (trackerIsOpen) fetchAllSantaFeeds(false);
+    }, 30000);
+}
 
-                                                function closeSantaTracker() {
-                                                    const modal = document.getElementById("santa-tracker-modal");
-                                                    if (!modal) return;
-                                                    trackerIsOpen = false;
-                                                    modal.classList.remove("open");
-                                                    modal.setAttribute("aria-hidden", "true");
-                                                    if (trackerUpdateTimer) {
-                                                        clearInterval(trackerUpdateTimer);
-                                                        trackerUpdateTimer = null;
-                                                    }
-                                                        if (trackerPollTimer) {
-                                                            clearInterval(trackerPollTimer);
-                                                            trackerPollTimer = null;
-                                                        }
-                                                    }
+function closeSantaTracker() {
+    const modal = document.getElementById("santa-tracker-modal");
+    if (!modal) return;
+    trackerIsOpen = false;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    if (trackerUpdateTimer) {
+        clearInterval(trackerUpdateTimer);
+        trackerUpdateTimer = null;
+    }
+    if (trackerPollTimer) {
+        clearInterval(trackerPollTimer);
+        trackerPollTimer = null;
+    }
+}
 
-                                                    // ===================================================
-                                                    // BACKGROUND CANVAS (Particles / Fun Bubbles / Aurora + Snowfall)
-                                                    // ===================================================
-                                                    function initCanvas() {
-                                                        const canvas = document.getElementById("bg-canvas");
-                                                        if (!canvas) return;
-                                                        const ctx = canvas.getContext("2d");
-                                                        const snowCanvas = document.getElementById("snow-canvas");
-                                                        const snowCtx = snowCanvas ? snowCanvas.getContext("2d") : null;
-                                                        let width, height;
-                                                        let wind = 0;
-                                                        let auroraTime = 0;
+// ===================================================
+// BACKGROUND CANVAS (Particles / Fun Bubbles / Aurora + Snowfall)
+// ===================================================
+function initCanvas() {
+    const canvas = document.getElementById("bg-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas ? snowCanvas.getContext("2d") : null;
+    let width, height;
+    let wind = 0;
+    let auroraTime = 0;
 
-                                                        let particles = [];
-                                                        let funBubbles = [];
-                                                        let snowflakes = [];
-                                                        let fgSnowflakes = [];
-                                                        let stars = [];
+    let particles = [];
+    let funBubbles = [];
+    let snowflakes = [];
+    let fgSnowflakes = [];
+    let stars = [];
 
-                                                        function resize() {
-                                                            width = canvas.width = window.innerWidth;
-                                                            height = canvas.height = window.innerHeight;
-                                                            if (snowCanvas) {
-                                                                snowCanvas.width = width;
-                                                                snowCanvas.height = height;
-                                                            }
-                                                            stars = [];
-                                                            for (let i = 0; i < 65; i++) {
-                                                                stars.push({
-                                                                    x: Math.random() * width,
-                                                                    y: Math.random() * height * 0.65,
-                                                                    r: Math.random() * 1.6 + 0.5,
-                                                                    phase: Math.random() * Math.PI * 2,
-                                                                    speed: 0.015 + Math.random() * 0.025
-                                                                });
-                                                            }
-                                                        }
-                                                        window.addEventListener("resize", resize);
-                                                        resize();
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        if (snowCanvas) {
+            snowCanvas.width = width;
+            snowCanvas.height = height;
+        }
+        stars = [];
+        for (let i = 0; i < 65; i++) {
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height * 0.65,
+                r: Math.random() * 1.6 + 0.5,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.015 + Math.random() * 0.025
+            });
+        }
+    }
+    window.addEventListener("resize", resize);
+    resize();
 
-                                                        class Particle {
-                                                            constructor() {
-                                                                this.x = Math.random() * width;
-                                                                this.y = Math.random() * height;
-                                                                this.vx = (Math.random() - 0.5) * 1.5;
-                                                                this.vy = (Math.random() - 0.5) * 1.5;
-                                                                this.radius = Math.random() * 2 + 1;
-                                                            }
-                                                            update() {
-                                                                this.x += this.vx;
-                                                                this.y += this.vy;
-                                                                if (this.x < 0 || this.x > width) this.vx = -this.vx;
-                                                                if (this.y < 0 || this.y > height) this.vy = -this.vy;
-                                                            }
-                                                            draw() {
-                                                                ctx.beginPath();
-                                                                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                                                                ctx.fillStyle = "rgba(100, 200, 255, 0.5)";
-                                                                ctx.fill();
-                                                            }
-                                                        }
+    class Particle {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.vx = (Math.random() - 0.5) * 1.5;
+            this.vy = (Math.random() - 0.5) * 1.5;
+            this.radius = Math.random() * 2 + 1;
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if (this.x < 0 || this.x > width) this.vx = -this.vx;
+            if (this.y < 0 || this.y > height) this.vy = -this.vy;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(100, 200, 255, 0.5)";
+            ctx.fill();
+        }
+    }
 
-                                                        class FunBubble {
-                                                            constructor() {
-                                                                this.reset(true);
-                                                            }
-                                                            reset(randomY = false) {
-                                                                this.x = Math.random() * width;
-                                                                this.y = randomY ? Math.random() * height : height + 50;
-                                                                this.radius = Math.random() * 22 + 14;
-                                                                this.vy = -(Math.random() * 1.2 + 0.6);
-                                                                this.vx = (Math.random() - 0.5) * 0.8;
-                                                                this.emoji = ["🎈", "⭐", "🍭", "🚀", "🍕", "🎮", "🦄", "🌈", "🍩", "✨", "🍦", "🧸"][Math.floor(Math.random() * 12)];
-                                                                this.color = [
-                                                                    "rgba(255, 112, 166, 0.3)",
-                                                                    "rgba(112, 214, 255, 0.3)",
-                                                                    "rgba(255, 209, 102, 0.3)",
-                                                                    "rgba(6, 214, 160, 0.3)",
-                                                                    "rgba(160, 196, 255, 0.3)"
-                                                                ][Math.floor(Math.random() * 5)];
-                                                                this.wobble = Math.random() * Math.PI * 2;
-                                                            }
-                                                            update() {
-                                                                this.wobble += 0.03;
-                                                                this.x += this.vx + Math.sin(this.wobble) * 0.6;
-                                                                this.y += this.vy;
-                                                                if (this.y < -50) {
-                                                                    this.reset();
-                                                                }
-                                                            }
-                                                            draw() {
-                                                                ctx.save();
-                                                                ctx.beginPath();
-                                                                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                                                                ctx.fillStyle = this.color;
-                                                                ctx.fill();
-                                                                ctx.lineWidth = 2;
-                                                                ctx.strokeStyle = "rgba(0, 24, 88, 0.25)";
-                                                                ctx.stroke();
+    class FunBubble {
+        constructor() {
+            this.reset(true);
+        }
+        reset(randomY = false) {
+            this.x = Math.random() * width;
+            this.y = randomY ? Math.random() * height : height + 50;
+            this.radius = Math.random() * 22 + 14;
+            this.vy = -(Math.random() * 1.2 + 0.6);
+            this.vx = (Math.random() - 0.5) * 0.8;
+            this.emoji = ["🎈", "⭐", "🍭", "🚀", "🍕", "🎮", "🦄", "🌈", "🍩", "✨", "🍦", "🧸"][Math.floor(Math.random() * 12)];
+            this.color = [
+                "rgba(255, 112, 166, 0.3)",
+                "rgba(112, 214, 255, 0.3)",
+                "rgba(255, 209, 102, 0.3)",
+                "rgba(6, 214, 160, 0.3)",
+                "rgba(160, 196, 255, 0.3)"
+            ][Math.floor(Math.random() * 5)];
+            this.wobble = Math.random() * Math.PI * 2;
+        }
+        update() {
+            this.wobble += 0.03;
+            this.x += this.vx + Math.sin(this.wobble) * 0.6;
+            this.y += this.vy;
+            if (this.y < -50) {
+                this.reset();
+            }
+        }
+        draw() {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "rgba(0, 24, 88, 0.25)";
+            ctx.stroke();
 
-                                                                ctx.beginPath();
-                                                                ctx.arc(this.x - this.radius * 0.35, this.y - this.radius * 0.35, this.radius * 0.22, 0, Math.PI * 2);
-                                                                ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-                                                                ctx.fill();
+            ctx.beginPath();
+            ctx.arc(this.x - this.radius * 0.35, this.y - this.radius * 0.35, this.radius * 0.22, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+            ctx.fill();
 
-                                                                ctx.font = `${Math.floor(this.radius * 1.05)}px sans-serif`;
-                                                                ctx.textAlign = "center";
-                                                                ctx.textBaseline = "middle";
-                                                                ctx.fillText(this.emoji, this.x, this.y + 2);
-                                                                ctx.restore();
-                                                            }
-                                                        }
+            ctx.font = `${Math.floor(this.radius * 1.05)}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(this.emoji, this.x, this.y + 2);
+            ctx.restore();
+        }
+    }
 
-                                                        class Snowflake {
-                                                            constructor() {
-                                                                this.reset(true);
-                                                            }
-                                                            reset(randomY = false) {
-                                                                this.depth = Math.random(); // 0 = far, 1 = close
-                                                                this.x = Math.random() * width;
-                                                                this.y = randomY ? Math.random() * height : -20;
-                                                                this.radius = 1 + this.depth * 3.4;
-                                                                this.vy = 0.55 + this.depth * 1.45;
-                                                                this.drift = Math.random() * Math.PI * 2;
-                                                                this.driftSpeed = 0.01 + Math.random() * 0.02;
-                                                                this.opacity = 0.28 + this.depth * 0.64;
-                                                                this.isCrystal = this.depth > 0.88 && Math.random() > 0.35;
-                                                                this.rot = Math.random() * Math.PI * 2;
-                                                                this.rotSpeed = (Math.random() - 0.5) * 0.02;
-                                                            }
-                                                            update() {
-                                                                const mult = isBlizzard ? 2.4 : 1;
-                                                                this.drift += this.driftSpeed;
-                                                                this.x += Math.sin(this.drift) * (0.45 + this.depth * 0.5) + wind * (0.5 + this.depth) * mult;
-                                                                this.y += this.vy * mult;
-                                                                this.rot += this.rotSpeed;
+    class Snowflake {
+        constructor() {
+            this.reset(true);
+        }
+        reset(randomY = false) {
+            this.depth = Math.random(); // 0 = far, 1 = close
+            this.x = Math.random() * width;
+            this.y = randomY ? Math.random() * height : -20;
+            this.radius = 1 + this.depth * 3.4;
+            this.vy = 0.55 + this.depth * 1.45;
+            this.drift = Math.random() * Math.PI * 2;
+            this.driftSpeed = 0.01 + Math.random() * 0.02;
+            this.opacity = 0.28 + this.depth * 0.64;
+            this.isCrystal = this.depth > 0.88 && Math.random() > 0.35;
+            this.rot = Math.random() * Math.PI * 2;
+            this.rotSpeed = (Math.random() - 0.5) * 0.02;
+        }
+        update() {
+            const mult = isBlizzard ? 2.4 : 1;
+            this.drift += this.driftSpeed;
+            this.x += Math.sin(this.drift) * (0.45 + this.depth * 0.5) + wind * (0.5 + this.depth) * mult;
+            this.y += this.vy * mult;
+            this.rot += this.rotSpeed;
 
-                                                                if (this.y > height + 24) this.reset(false);
-                                                                if (this.x > width + 24) this.x = -20;
-                                                                if (this.x < -24) this.x = width + 20;
-                                                            }
-                                                            draw(targetCtx = ctx) {
-                                                                targetCtx.save();
-                                                                targetCtx.globalAlpha = this.opacity;
-                                                                targetCtx.translate(this.x, this.y);
-                                                                if (this.isCrystal) {
-                                                                    targetCtx.rotate(this.rot);
-                                                                    targetCtx.strokeStyle = "#f2f8ff";
-                                                                    targetCtx.lineWidth = 1.25;
-                                                                    const r = this.radius * 1.9;
-                                                                    for (let i = 0; i < 6; i++) {
-                                                                        targetCtx.beginPath();
-                                                                        targetCtx.moveTo(0, 0);
-                                                                        targetCtx.lineTo(0, -r);
-                                                                        targetCtx.moveTo(0, -r * 0.55);
-                                                                        targetCtx.lineTo(-r * 0.25, -r * 0.78);
-                                                                        targetCtx.moveTo(0, -r * 0.55);
-                                                                        targetCtx.lineTo(r * 0.25, -r * 0.78);
-                                                                        targetCtx.stroke();
-                                                                        targetCtx.rotate(Math.PI / 3);
-                                                                    }
-                                                                } else {
-                                                                    targetCtx.beginPath();
-                                                                    targetCtx.arc(0, 0, this.radius, 0, Math.PI * 2);
-                                                                    targetCtx.fillStyle = "#ffffff";
-                                                                    targetCtx.fill();
-                                                                }
-                                                                targetCtx.restore();
-                                                            }
-                                                        }
+            if (this.y > height + 24) this.reset(false);
+            if (this.x > width + 24) this.x = -20;
+            if (this.x < -24) this.x = width + 20;
+        }
+        draw(targetCtx = ctx) {
+            targetCtx.save();
+            targetCtx.globalAlpha = this.opacity;
+            targetCtx.translate(this.x, this.y);
+            if (this.isCrystal) {
+                targetCtx.rotate(this.rot);
+                targetCtx.strokeStyle = "#f2f8ff";
+                targetCtx.lineWidth = 1.25;
+                const r = this.radius * 1.9;
+                for (let i = 0; i < 6; i++) {
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(0, 0);
+                    targetCtx.lineTo(0, -r);
+                    targetCtx.moveTo(0, -r * 0.55);
+                    targetCtx.lineTo(-r * 0.25, -r * 0.78);
+                    targetCtx.moveTo(0, -r * 0.55);
+                    targetCtx.lineTo(r * 0.25, -r * 0.78);
+                    targetCtx.stroke();
+                    targetCtx.rotate(Math.PI / 3);
+                }
+            } else {
+                targetCtx.beginPath();
+                targetCtx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                targetCtx.fillStyle = "#ffffff";
+                targetCtx.fill();
+            }
+            targetCtx.restore();
+        }
+    }
 
-                                                        for (let i = 0; i < 80; i++) particles.push(new Particle());
-                                                        for (let i = 0; i < 30; i++) funBubbles.push(new FunBubble());
-                                                        for (let i = 0; i < 200; i++) snowflakes.push(new Snowflake());
-                                                        for (let i = 0; i < 160; i++) {
-                                                            const fg = new Snowflake();
-                                                            fg.depth = 0.55 + Math.random() * 0.45;
-                                                            fg.radius = 1.6 + Math.random() * 3.1;
-                                                            fg.opacity = 0.42 + Math.random() * 0.48;
-                                                            fg.vy = 0.9 + Math.random() * 1.5;
-                                                            fg.isCrystal = Math.random() > 0.8;
-                                                            fgSnowflakes.push(fg);
-                                                        }
+    for (let i = 0; i < 80; i++) particles.push(new Particle());
+    for (let i = 0; i < 30; i++) funBubbles.push(new FunBubble());
+    for (let i = 0; i < 200; i++) snowflakes.push(new Snowflake());
+    for (let i = 0; i < 160; i++) {
+        const fg = new Snowflake();
+        fg.depth = 0.55 + Math.random() * 0.45;
+        fg.radius = 1.6 + Math.random() * 3.1;
+        fg.opacity = 0.42 + Math.random() * 0.48;
+        fg.vy = 0.9 + Math.random() * 1.5;
+        fg.isCrystal = Math.random() > 0.8;
+        fgSnowflakes.push(fg);
+    }
 
-                                                        function drawAurora() {
-                                                            auroraTime += 0.006;
-                                                            ctx.save();
-                                                            const grad = ctx.createLinearGradient(0, 0, width, 0);
-                                                            grad.addColorStop(0, "rgba(46, 229, 157, 0)");
-                                                            grad.addColorStop(0.28, "rgba(46, 229, 157, 0.10)");
-                                                            grad.addColorStop(0.55, "rgba(103, 212, 255, 0.09)");
-                                                            grad.addColorStop(0.82, "rgba(167, 139, 250, 0.07)");
-                                                            grad.addColorStop(1, "rgba(167, 139, 250, 0)");
+    function drawAurora() {
+        auroraTime += 0.006;
+        ctx.save();
+        const grad = ctx.createLinearGradient(0, 0, width, 0);
+        grad.addColorStop(0, "rgba(46, 229, 157, 0)");
+        grad.addColorStop(0.28, "rgba(46, 229, 157, 0.10)");
+        grad.addColorStop(0.55, "rgba(103, 212, 255, 0.09)");
+        grad.addColorStop(0.82, "rgba(167, 139, 250, 0.07)");
+        grad.addColorStop(1, "rgba(167, 139, 250, 0)");
 
-                                                            ctx.fillStyle = grad;
-                                                            ctx.beginPath();
-                                                            ctx.moveTo(0, height * 0.24);
-                                                            for (let x = 0; x <= width; x += 60) {
-                                                                const y = height * 0.14 + Math.sin(x * 0.003 + auroraTime) * 34 + Math.cos(x * 0.0018 - auroraTime * 0.7) * 18;
-                                                                ctx.lineTo(x, y);
-                                                            }
-                                                            for (let x = width; x >= 0; x -= 60) {
-                                                                const y = height * 0.28 + Math.sin(x * 0.0025 + auroraTime * 0.9 + 1) * 42;
-                                                                ctx.lineTo(x, y);
-                                                            }
-                                                            ctx.closePath();
-                                                            ctx.fill();
-                                                            ctx.restore();
-                                                        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.24);
+        for (let x = 0; x <= width; x += 60) {
+            const y = height * 0.14 + Math.sin(x * 0.003 + auroraTime) * 34 + Math.cos(x * 0.0018 - auroraTime * 0.7) * 18;
+            ctx.lineTo(x, y);
+        }
+        for (let x = width; x >= 0; x -= 60) {
+            const y = height * 0.28 + Math.sin(x * 0.0025 + auroraTime * 0.9 + 1) * 42;
+            ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
 
-                                                        function animate() {
-                                                            ctx.clearRect(0, 0, width, height);
-                                                            if (snowCtx) snowCtx.clearRect(0, 0, width, height);
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+        if (snowCtx) snowCtx.clearRect(0, 0, width, height);
 
-                                                            if (isFunMode) {
-                                                                funBubbles.forEach(b => {
-                                                                    b.update();
-                                                                    b.draw();
-                                                                });
-                                                            } else if (isChristmasMode) {
-                                                                wind += (mouseWindTarget - wind) * 0.03;
-                                                                drawAurora();
+        if (isFunMode) {
+            funBubbles.forEach(b => {
+                b.update();
+                b.draw();
+            });
+        } else if (isChristmasMode) {
+            wind += (mouseWindTarget - wind) * 0.03;
+            drawAurora();
 
-                                                                // Subtle twinkling night stars
-                                                                stars.forEach(s => {
-                                                                    s.phase += s.speed;
-                                                                    ctx.beginPath();
-                                                                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                                                                    ctx.fillStyle = `rgba(255, 246, 214, ${0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase))})`;
-                                                                    ctx.fill();
-                                                                });
+            // Subtle twinkling night stars
+            stars.forEach(s => {
+                s.phase += s.speed;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 246, 214, ${0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase))})`;
+                ctx.fill();
+            });
 
-                                                                const bgLimit = isBlizzard ? snowflakes.length : 100;
-                                                                for (let i = 0; i < bgLimit; i++) {
-                                                                    snowflakes[i].update();
-                                                                    snowflakes[i].draw(ctx);
-                                                                }
+            const bgLimit = isBlizzard ? snowflakes.length : 100;
+            for (let i = 0; i < bgLimit; i++) {
+                snowflakes[i].update();
+                snowflakes[i].draw(ctx);
+            }
 
-                                                                if (snowCtx) {
-                                                                    const fgLimit = isBlizzard ? fgSnowflakes.length : 55;
-                                                                    for (let i = 0; i < fgLimit; i++) {
-                                                                        fgSnowflakes[i].update();
-                                                                        fgSnowflakes[i].draw(snowCtx);
-                                                                    }
-                                                                }
-                                                            } else {
-                                                                for (let i = 0; i < particles.length; i++) {
-                                                                    for (let j = i; j < particles.length; j++) {
-                                                                        let dx = particles[i].x - particles[j].x;
-                                                                        let dy = particles[i].y - particles[j].y;
-                                                                        let dist = Math.sqrt(dx * dx + dy * dy);
-                                                                        if (dist < 120) {
-                                                                            ctx.beginPath();
-                                                                            ctx.moveTo(particles[i].x, particles[i].y);
-                                                                            ctx.lineTo(particles[j].x, particles[j].y);
-                                                                            ctx.strokeStyle = `rgba(100, 200, 255, ${1 - dist / 120})`;
-                                                                            ctx.lineWidth = 0.5;
-                                                                            ctx.stroke();
-                                                                        }
-                                                                    }
-                                                                }
-                                                                particles.forEach(p => {
-                                                                    p.update();
-                                                                    p.draw();
-                                                                });
-                                                                if (isBlizzard && snowCtx) {
-                                                                    wind += (mouseWindTarget - wind) * 0.03;
-                                                                    for (let i = 0; i < fgSnowflakes.length; i++) {
-                                                                        fgSnowflakes[i].update();
-                                                                        fgSnowflakes[i].draw(snowCtx);
-                                                                    }
-                                                                }
-                                                            }
+            if (snowCtx) {
+                const fgLimit = isBlizzard ? fgSnowflakes.length : 55;
+                for (let i = 0; i < fgLimit; i++) {
+                    fgSnowflakes[i].update();
+                    fgSnowflakes[i].draw(snowCtx);
+                }
+            }
+        } else {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(100, 200, 255, ${1 - dist / 120})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            if (isBlizzard && snowCtx) {
+                wind += (mouseWindTarget - wind) * 0.03;
+                for (let i = 0; i < fgSnowflakes.length; i++) {
+                    fgSnowflakes[i].update();
+                    fgSnowflakes[i].draw(snowCtx);
+                }
+            }
+        }
 
-                                                            requestAnimationFrame(animate);
-                                                        }
-                                                        animate();
-                                                    }
+        requestAnimationFrame(animate);
+    }
+    animate();
+}
