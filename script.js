@@ -1500,6 +1500,7 @@ let trackerFetching = false;
 
 const liveTrackerState = {
     googleInfo: null,
+    serverClockOffsetMs: 0,
     destinations: [],
     staleRouteYearSeen: null,
     weather: null,
@@ -1578,8 +1579,8 @@ const liveTrackerState = {
                 if (text) text.textContent = label;
             }
 
-function normalizeGoogleDestinations(rawDestinations) {
-    if (!Array.isArray(rawDestinations) || rawDestinations.length === 0) return { list: [], routeYear: null };
+function normalizeGoogleDestinations(rawDestinations, liveInfo = null) {
+    if (!Array.isArray(rawDestinations) || rawDestinations.length === 0) return { list: [], routeYear: null, liveSynced: false };
 
     const parsed = rawDestinations
         .map((d) => {
@@ -1604,35 +1605,61 @@ function normalizeGoogleDestinations(rawDestinations) {
         })
         .filter(Boolean);
 
-    if (parsed.length === 0) return { list: [], routeYear: null };
+    if (parsed.length === 0) return { list: [], routeYear: null, liveSynced: false };
+
+    // Anchor route onto Google's live takeoff + duration timestamps from /info.
+    // Google's /info takeoff can sit ~1 min before the top-of-the-hour departure (e.g. 09:59:03Z vs 10:00:00Z).
+    const rawTakeoff = liveInfo && Number.isFinite(Number(liveInfo.takeoff)) ? Number(liveInfo.takeoff) : null;
+    const takeoff = rawTakeoff ? Math.ceil(rawTakeoff / 60000) * 60000 : null;
+    const duration = liveInfo && Number.isFinite(Number(liveInfo.duration)) && Number(liveInfo.duration) > 0
+        ? Number(liveInfo.duration)
+        : null;
+
+    if (takeoff && duration && parsed.length >= 2) {
+        const baseStart = parsed[0].departure || parsed[0].arrival;
+        const baseEnd = parsed[parsed.length - 1].departure;
+        const baseSpan = Math.max(1, baseEnd - baseStart);
+        parsed.forEach((s) => {
+            s.arrival = takeoff + ((s.arrival - baseStart) / baseSpan) * duration;
+            s.departure = takeoff + ((s.departure - baseStart) / baseSpan) * duration;
+        });
+        return { list: parsed, routeYear: new Date(takeoff).getUTCFullYear(), liveSynced: true };
+    }
+
     const routeYear = new Date(parsed[0].arrival).getUTCFullYear();
-    return { list: parsed, routeYear };
+    return { list: parsed, routeYear, liveSynced: false };
+}
+
+function getGoogleServerNow() {
+    return Date.now() + (liveTrackerState.serverClockOffsetMs || 0);
 }
 
 function computeRealSantaPosition() {
     const list = liveTrackerState.destinations;
+    const now = getGoogleServerNow();
     if (!list.length) {
         const info = liveTrackerState.googleInfo;
-        const depMs = info && Number.isFinite(Number(info.departure)) ? Number(info.departure) : null;
-        const now = Date.now();
+        const rawTakeoffMs = info && Number.isFinite(Number(info.takeoff || info.departure))
+            ? Number(info.takeoff || info.departure)
+            : null;
+        const takeoffMs = rawTakeoffMs ? Math.ceil(rawTakeoffMs / 60000) * 60000 : null;
         return {
-            phase: depMs && depMs > now ? "preflight" : "offline",
-            source: liveTrackerState.staleRouteYearSeen ? `Awaiting ${new Date().getUTCFullYear()} route` : "North Pole",
+            phase: takeoffMs && takeoffMs > now ? "preflight" : "offline",
+            source: liveTrackerState.staleRouteYearSeen ? `Awaiting ${new Date(now).getUTCFullYear()} route` : "North Pole",
             lat: 89.9,
             lng: 0,
-            label: liveTrackerState.staleRouteYearSeen ? `Waiting for ${new Date().getUTCFullYear()} live route` : "Waiting for Google Santa API",
-            nextLabel: depMs && depMs > now ? "Scheduled takeoff" : "North Pole Village",
-            etaMs: depMs && depMs > now ? depMs - now : null,
+            label: liveTrackerState.staleRouteYearSeen ? `Waiting for ${new Date(now).getUTCFullYear()} live route` : "Waiting for Google Santa API",
+            nextLabel: takeoffMs && takeoffMs > now ? "Scheduled takeoff" : "North Pole Village",
+            etaMs: takeoffMs && takeoffMs > now ? takeoffMs - now : null,
             presents: null,
             segIdx: -1
         };
     }
 
-                const now = Date.now();
                 const first = list[0];
                 const last = list[list.length - 1];
 
-                if (now < first.arrival) {
+                if (now < first.departure) {
                     const nextStop = list[1] || first;
                     return {
                         phase: "preflight",
@@ -1641,7 +1668,7 @@ function computeRealSantaPosition() {
                         lng: first.lng,
                         label: `${first.city}${first.region ? ", " + first.region : ""}`,
                         nextLabel: `${nextStop.city}${nextStop.region ? ", " + nextStop.region : ""}`,
-                        etaMs: first.arrival - now,
+                        etaMs: first.departure - now,
                         presents: 0,
                         segIdx: 0
                     };
@@ -1796,7 +1823,9 @@ function computeRealSantaPosition() {
                         }
 
                         const markerPt = latLngToSvg(pos.lat, pos.lng);
-                        marker.setAttribute("transform", `translate(${markerPt.x.toFixed(1)}, ${markerPt.y.toFixed(1)})`);
+                        const safeX = Math.max(20, Math.min(880, markerPt.x));
+                        const safeY = Math.max(20, Math.min(400, markerPt.y));
+                        marker.setAttribute("transform", `translate(${safeX.toFixed(1)}, ${safeY.toFixed(1)})`);
 
                             if (modeLabel) {
                                 if (pos.phase === "radar") modeLabel.textContent = `LIVE RADAR • ${pos.source.toUpperCase()}`;
@@ -1847,34 +1876,48 @@ function computeRealSantaPosition() {
 
 async function fetchGoogleSantaFeed() {
     setFeedPill("google", "idle", "Fetching latest…");
-    const currentYear = new Date().getUTCFullYear();
     const cacheBust = Date.now();
     const candidateUrls = [];
+    let liveInfo = null;
     liveTrackerState.staleRouteYearSeen = null;
 
     try {
         const info = await fetchJsonWithTimeout(`${GOOGLE_SANTA_INFO_BASE}&_=${cacheBust}`, 6500);
+        liveInfo = info;
         liveTrackerState.googleInfo = info;
+
+        if (info && Number.isFinite(Number(info.now))) {
+            liveTrackerState.serverClockOffsetMs = Number(info.now) - Date.now();
+        }
+
+        const currentYear = new Date(getGoogleServerNow()).getUTCFullYear();
+
         if (info && Array.isArray(info.destinations) && info.destinations.length > 0) {
-            const { list, routeYear } = normalizeGoogleDestinations(info.destinations);
-            if (list.length > 0 && routeYear === currentYear) {
+            const { list, routeYear, liveSynced } = normalizeGoogleDestinations(info.destinations, info);
+            if (list.length > 0 && (liveSynced || routeYear === currentYear)) {
                 liveTrackerState.destinations = list;
                 setFeedPill("google", "live", `LIVE (${currentYear} • ${list.length} stops)`);
                 return;
             }
             if (routeYear) liveTrackerState.staleRouteYearSeen = routeYear;
         }
-        if (info && typeof info.route === "string" && info.route.startsWith("http")) {
+
+        // Google returns `info.route` as an array of signed Firebase URLs!
+        if (info && Array.isArray(info.route)) {
+            info.route.forEach((u) => {
+                if (typeof u === "string" && u.startsWith("http")) candidateUrls.push(u);
+            });
+        } else if (info && typeof info.route === "string" && info.route.startsWith("http")) {
             candidateUrls.push(info.route);
         }
         if (info && typeof info.routeUrl === "string" && info.routeUrl.startsWith("http")) {
             candidateUrls.push(info.routeUrl);
         }
     } catch (e) {
-        // Still check current-year & unpinned latest route URLs below
+        // Still try fallback URL below
     }
 
-    candidateUrls.push(`https://www.gstatic.com/santatracker/geojson/routefiles/route_${currentYear}.json?_=${cacheBust}`);
+    const currentYear = new Date(getGoogleServerNow()).getUTCFullYear();
     candidateUrls.push(`${GOOGLE_SANTA_ROUTE_LATEST}&_=${cacheBust}`);
 
     let sawOlderYear = liveTrackerState.staleRouteYearSeen;
@@ -1885,26 +1928,28 @@ async function fetchGoogleSantaFeed() {
             const routeData = await fetchJsonWithTimeout(rawUrl, 7500);
             sawAnyResponse = true;
             const raw = routeData && Array.isArray(routeData.destinations) ? routeData.destinations : [];
-            const { list, routeYear } = normalizeGoogleDestinations(raw);
+            const { list, routeYear, liveSynced } = normalizeGoogleDestinations(raw, liveInfo);
             if (list.length === 0) continue;
-            if (routeYear === currentYear) {
+            if (liveSynced || routeYear === currentYear) {
                 liveTrackerState.destinations = list;
                 liveTrackerState.staleRouteYearSeen = null;
-                setFeedPill("google", "live", `LIVE (${currentYear} • ${list.length} stops)`);
+                setFeedPill("google", "live", `LIVE (${routeYear} • ${list.length} stops)`);
                 return;
             }
             if (routeYear && (!sawOlderYear || routeYear > sawOlderYear)) {
                 sawOlderYear = routeYear;
             }
         } catch (e) {
-            // Try next latest candidate
+            // Try next URL in Google's route array
         }
     }
 
-    // Never display old archived timestamps as live
+    // Fallback when Google returned valid live takeoff metadata without route stops
     liveTrackerState.destinations = [];
     liveTrackerState.staleRouteYearSeen = sawOlderYear;
-    if (sawOlderYear) {
+    if (liveInfo && Number.isFinite(Number(liveInfo.takeoff))) {
+        setFeedPill("google", "live", `LIVE (${new Date(Number(liveInfo.takeoff)).getUTCFullYear()} takeoff)`);
+    } else if (sawOlderYear) {
         setFeedPill("google", "warn", `Waiting ${currentYear} (only ${sawOlderYear})`);
     } else if (sawAnyResponse) {
         setFeedPill("google", "warn", `Waiting ${currentYear} route`);
