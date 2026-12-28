@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DupCheck AI — PyTorch Local</title>
+    <style>
+        :root {
+            --bg: #0b0d14;
+            --card: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #eef1f7;
+            --muted: #8b93a7;
+            --accent: #6366f1;
+            --dup: #ef4444;
+            --sim: #f59e0b;
+            --diff: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+            background: radial-gradient(circle at 15% 10%, #1a1f3c 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 28px 18px 60px;
+        }
+
+        .wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 22px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            backdrop-filter: blur(14px);
+        }
+
+        .title h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .title p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 8px #34d399;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab {
+            padding: 9px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 720px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            backdrop-filter: blur(14px);
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            resize: vertical;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 0.96rem;
+            padding: 12px 14px;
+            outline: none;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .sliders {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .sliders input {
+            vertical-align: middle;
+            accent-color: var(--accent);
+            margin-left: 6px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn:hover {
+            filter: brightness(1.12);
+        }
+
+        .btn.ghost {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .chip {
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .chip:hover {
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .score-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .score-num {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .badge.DUPLICATE {
+            background: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .badge.SIMILAR {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .badge.DIFFERENT {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .tok-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .tok {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-family: ui-monospace, monospace;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #c7d2fe;
+        }
+
+        .tok.unk {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .match-item {
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border);
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .match-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 0.86rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .stats b {
+            color: var(--text);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <div class="title">
+                <h1>DupCheck AI</h1>
+                <p>Running directly on your local PyTorch model (<code>my_dup_ai.pt</code>)</p>
+            </div>
+            <div class="pill" id="modelStatus"><span class="dot"></span> Loading model info...</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('pair')">Compare Pair</button>
+            <button class="tab" onclick="switchTab('batch')">Batch Paper Scanner</button>
+        </div>
+
+        <!-- PAIR MODE -->
+        <div id="pairView" class="card">
+            <div class="grid">
+                <div>
+                    <label for="q1">Question 1</label>
+                    <textarea id="q1" placeholder="Type or paste Question 1..."></textarea>
+                </div>
+                <div>
+                    <label for="q2">Question 2</label>
+                    <textarea id="q2" placeholder="Type or paste Question 2..."></textarea>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="sliders">
+                    <span>Duplicate ≥ <b id="dupVal">0.75</b><input id="dupRange" type="range" min="0.50" max="0.95"
+                            step="0.01" value="0.75" oninput="syncSliders()"></span>
+                    <span>Similar ≥ <b id="simVal">0.45</b><input id="simRange" type="range" min="0.10" max="0.74"
+                            step="0.01" value="0.45" oninput="syncSliders()"></span>
+                </div>
+                <button class="btn" onclick="runCompare()">Compare with PyTorch</button>
+            </div>
+
+            <div class="presets">
+                <span class="chip" onclick="loadPreset('What is Mitosis?', 'What is Meiosis?')">Mitosis vs
+                    Meiosis</span>
+                <span class="chip" onclick="loadPreset('What is Mitosis?', 'Define Mitosis.')">Mitosis Dup</span>
+                <span class="chip" onclick="loadPreset('Solve for x: 3x + 7 = 22', 'Solve for x: 3x - 7 = 22')">Algebra
+                    + vs -</span>
+                <span class="chip"
+                    onclick="loadPreset('What is the SI unit of pressure?', 'Name the standard SI unit used to measure pressure.')">SI
+                    Unit Dup</span>
+                <span class="chip" onclick="loadPreset('संज्ञा किसे कहते हैं?', 'संज्ञा की परिभाषा लिखिए।')">Hindi
+                    संज्ञा Dup</span>
+                <span class="chip" onclick="loadPreset('लट् लकार किम् अस्ति?', 'लृट् लकार किम् अस्ति?')">Sanskrit
+                    लकार</span>
+            </div>
+
+            <div id="pairResult" class="result-box">
+                <div class="score-row">
+                    <div>
+                        <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;">Cosine Similarity
+                        </div>
+                        <div id="scoreText" class="score-num">+0.00</div>
+                    </div>
+                    <div id="statusBadge" class="badge DIFFERENT">DIFFERENT</div>
+                </div>
+                <div class="grid" style="margin-top:14px;">
+                    <div>
+                        <label>Q1 Tokens (red = &lt;UNK&gt;)</label>
+                        <div id="toks1" class="tok-wrap"></div>
+                    </div>
+                    <div>
+                        <label>Q2 Tokens (red = &lt;UNK&gt;)</label>
+                        <div id="toks2" class="tok-wrap"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BATCH MODE -->
+        <div id="batchView" class="card hidden">
+            <label for="batchInput">Paste Questions (one per line)</label>
+            <textarea id="batchInput" style="min-height:190px;"
+                placeholder="What is Mitosis?&#10;Define Mitosis.&#10;What is Meiosis?&#10;Solve for x: 3x + 7 = 22&#10;Solve for x: 3x - 7 = 22"></textarea>
+            <div class="controls">
+                <button class="btn ghost" onclick="loadSamplePaper()">Load Sample Paper</button>
+                <button class="btn" onclick="runBatch()">Scan All Pairs</button>
+            </div>
+            <div id="batchResult" class="result-box">
+                <div id="batchStats" class="stats"></div>
+                <div id="batchMatches"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadStatus() {
+            try {
+                const res = await fetch("/api/status");
+                const d = await res.json();
+                document.getElementById("modelStatus").innerHTML =
+                    `<span class="dot"></span> ${d.model} · ${d.device} · ${d.vocab_size} tokens`;
+            } catch {
+                document.getElementById("modelStatus").textContent = "Server disconnected";
+            }
+        }
+        loadStatus();
+
+        function switchTab(mode) {
+            document.querySelectorAll(".tab").forEach((t, i) =>
+                t.classList.toggle("active", (i === 0 && mode === "pair") || (i === 1 && mode === "batch"))
+            );
+            document.getElementById("pairView").classList.toggle("hidden", mode !== "pair");
+            document.getElementById("batchView").classList.toggle("hidden", mode !== "batch");
+        }
+
+        function syncSliders() {
+            document.getElementById("dupVal").textContent = Number(document.getElementById("dupRange").value).toFixed(2);
+            document.getElementById("simVal").textContent = Number(document.getElementById("simRange").value).toFixed(2);
+        }
+
+        function loadPreset(a, b) {
+            document.getElementById("q1").value = a;
+            document.getElementById("q2").value = b;
+            runCompare();
+        }
+
+        function renderTokens(elId, tokens) {
+            document.getElementById(elId).innerHTML = tokens
+                .map(x => `<span class="tok ${x.in_vocab ? '' : 'unk'}" title="${x.in_vocab ? 'Known' : 'Unknown (<UNK>)'}">${x.t}</span>`)
+                .join("");
+        }
+
+        async function runCompare() {
+            const q1 = document.getElementById("q1").value.trim();
+            const q2 = document.getElementById("q2").value.trim();
+            if (!q1 || !q2) return;
+
+            const res = await fetch("/api/compare", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    q1, q2,
+                    dup_threshold: parseFloat(document.getElementById("dupRange").value),
+                    sim_threshold: parseFloat(document.getElementById("simRange").value),
+                }),
+            });
+            const d = await res.json();
+            if (d.error) return alert(d.error);
+
+            document.getElementById("pairResult").style.display = "block";
+            document.getElementById("scoreText").textContent = (d.score >= 0 ? "+" : "") + d.score.toFixed(2);
+            const badge = document.getElementById("statusBadge");
+            badge.textContent = d.status;
+            badge.className = "badge " + d.status;
+            renderTokens("toks1", d.tokens_1);
+            renderTokens("toks2", d.tokens_2);
+        }
+
+        function loadSamplePaper() {
+            document.getElementById("batchInput").value = [
+                "What is Mitosis?",
+                "Define Mitosis.",
+                "What is Meiosis?",
+                "Solve for x: 3x + 7 = 22",
+                "Solve for x: 3x - 7 = 22",
+                "What is the SI unit of pressure?",
+                "Name the standard SI unit used to measure pressure.",
+                "What is the SI unit of force?",
+                "संज्ञा किसे कहते हैं?",
+                "संज्ञा की परिभाषा लिखिए।",
+                "सर्वनाम किसे कहते हैं?"
+            ].join("\n");
+        }
+
+        async function runBatch() {
+            const lines = document.getElementById("batchInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+            if (lines.length < 2) return alert("Enter at least 2 questions.");
+
+            const res = await fetch("/api/batch", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    questions: lines,
+                    dup_threshold: parseFloat(document.getElementById("dupRange").value),
+                    sim_threshold: parseFloat(document.getElementById("simRange").value),
+                }),
+            });
+            const d = await res.json();
+            if (d.error) return alert(d.error);
+
+            document.getElementById("batchResult").style.display = "block";
+            document.getElementById("batchStats").innerHTML =
+                `<span>Questions: <b>${d.total_questions}</b></span>` +
+                `<span>Pairs Checked: <b>${d.total_pairs_checked}</b></span>` +
+                `<span>Duplicates: <b style="color:#f87171">${d.duplicates}</b></span>` +
+                `<span>Similar: <b style="color:#fbbf24">${d.similar}</b></span>`;
+
+            const container = document.getElementById("batchMatches");
+            if (d.matches.length === 0) {
+                container.innerHTML = `<p style="color:var(--muted);margin-top:10px;">No duplicate or similar pairs found.</p>`;
+                return;
+            }
+            container.innerHTML = d.matches.map(m => `
+        <div class="match-item">
+          <div class="match-head">
+            <span class="badge ${m.status}">${m.status}</span>
+            <b>Score: ${(m.score >= 0 ? "+" : "") + m.score.toFixed(2)}</b>
+          </div>
+          <div><b>Q${m.i}:</b> ${m.q1}</div>
+          <div><b>Q${m.j}:</b> ${m.q2}</div>
+        </div>
+      `).join("");
+        }
+    </script>
+</body>
+
+</html>
