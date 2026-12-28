@@ -1,0 +1,2 @@
+[tool.vercel]
+entrypoint = "what.app:app"
