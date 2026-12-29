@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DupCheck AI — PyTorch Local</title>
+    <title>DupCheck AI — ONNX Runtime</title>
     <style>
         :root {
             --bg: #0b0d14;
@@ -203,6 +203,45 @@
             border: 1px solid var(--border);
         }
 
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .shared-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 18px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+
+        .error-box {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .match-text {
+            word-break: break-word;
+            line-height: 1.45;
+        }
+
         .presets {
             display: flex;
             flex-wrap: wrap;
@@ -337,7 +376,7 @@
         <div class="topbar">
             <div class="title">
                 <h1>DupCheck AI</h1>
-                <p>Running directly on your local PyTorch model (<code>my_dup_ai.pt</code>)</p>
+                <p>Running on ONNX Runtime (<code>my_dup_ai.onnx</code>)</p>
             </div>
             <div class="pill" id="modelStatus"><span class="dot"></span> Loading model info...</div>
         </div>
@@ -345,6 +384,15 @@
         <div class="tabs">
             <button class="tab active" onclick="switchTab('pair')">Compare Pair</button>
             <button class="tab" onclick="switchTab('batch')">Batch Paper Scanner</button>
+        </div>
+
+        <div class="shared-bar">
+            <div class="sliders">
+                <span>Duplicate ≥ <b id="dupVal">0.75</b><input id="dupRange" type="range" min="0.50" max="0.95"
+                        step="0.01" value="0.75" oninput="syncSliders('dup')"></span>
+                <span>Similar ≥ <b id="simVal">0.45</b><input id="simRange" type="range" min="0.10" max="0.95"
+                        step="0.01" value="0.45" oninput="syncSliders('sim')"></span>
+            </div>
         </div>
 
         <!-- PAIR MODE -->
@@ -361,14 +409,10 @@
             </div>
 
             <div class="controls">
-                <div class="sliders">
-                    <span>Duplicate ≥ <b id="dupVal">0.75</b><input id="dupRange" type="range" min="0.50" max="0.95"
-                            step="0.01" value="0.75" oninput="syncSliders()"></span>
-                    <span>Similar ≥ <b id="simVal">0.45</b><input id="simRange" type="range" min="0.10" max="0.74"
-                            step="0.01" value="0.45" oninput="syncSliders()"></span>
-                </div>
-                <button class="btn" onclick="runCompare()">Compare with PyTorch</button>
+                <span class="hint" style="margin-top:0;">Compare any two questions using the thresholds above.</span>
+                <button id="compareBtn" class="btn" onclick="runCompare()">Compare Questions</button>
             </div>
+            <div id="pairError" class="error-box"></div>
 
             <div class="presets">
                 <span class="chip" onclick="loadPreset('What is Mitosis?', 'What is Meiosis?')">Mitosis vs
@@ -409,27 +453,89 @@
 
         <!-- BATCH MODE -->
         <div id="batchView" class="card hidden">
-            <label for="batchInput">Paste Questions (one per line)</label>
-            <textarea id="batchInput" style="min-height:190px;"
-                placeholder="What is Mitosis?&#10;Define Mitosis.&#10;What is Meiosis?&#10;Solve for x: 3x + 7 = 22&#10;Solve for x: 3x - 7 = 22"></textarea>
+            <label for="batchInput">Paste Question Pairs (Q1 vs Q2, Q3 vs Q4, … — one per line, up to 500)</label>
+            <textarea id="batchInput" style="min-height:190px;" oninput="updateBatchCount()"
+                placeholder="What is Mitosis?&#10;Define Mitosis.&#10;Solve for x: 3x + 7 = 22&#10;Solve for x: 3x - 7 = 22"></textarea>
+            <div id="batchCount" class="hint">0 questions entered</div>
             <div class="controls">
-                <button class="btn ghost" onclick="loadSamplePaper()">Load Sample Paper</button>
-                <button class="btn" onclick="runBatch()">Scan All Pairs</button>
+                <button class="btn ghost" onclick="loadSamplePaper()">Load Sample Pairs</button>
+                <button id="batchBtn" class="btn" onclick="runBatch()">Scan Pairs</button>
             </div>
+            <div id="batchError" class="error-box"></div>
             <div id="batchResult" class="result-box">
                 <div id="batchStats" class="stats"></div>
+                <div id="batchNotice" class="hint" style="display:none;margin-bottom:8px;"></div>
                 <div id="batchMatches"></div>
             </div>
         </div>
     </div>
 
     <script>
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            if (!msg) {
+                el.style.display = "none";
+                el.textContent = "";
+                return;
+            }
+            el.style.display = "block";
+            el.textContent = msg;
+        }
+
+        async function postJson(url, payload) {
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            const text = await res.text();
+            let data = null;
+            try {
+                data = text ? JSON.parse(text) : null;
+            } catch {
+                // Non-JSON response (e.g. HTML 500/413/504 error page)
+            }
+            if (!res.ok) {
+                const errMsg = (data && data.error) || `Request failed (HTTP ${res.status}).`;
+                throw new Error(errMsg);
+            }
+            if (!data) {
+                throw new Error("Server returned an empty response.");
+            }
+            return data;
+        }
+
+        function getBatchLines() {
+            return document.getElementById("batchInput").value
+                .split(/\r?\n/)
+                .map(s => s.trim())
+                .filter(Boolean);
+        }
+
+        function updateBatchCount() {
+            const n = getBatchLines().length;
+            const pairs = Math.floor(n / 2);
+            const unpaired = n % 2 === 1 ? ", 1 unpaired" : "";
+            document.getElementById("batchCount").textContent =
+                `${n} ${n === 1 ? "question" : "questions"} (${pairs} ${pairs === 1 ? "pair" : "pairs"}${unpaired})`;
+        }
+
         async function loadStatus() {
             try {
                 const res = await fetch("/api/status");
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const d = await res.json();
                 document.getElementById("modelStatus").innerHTML =
-                    `<span class="dot"></span> ${d.model} · ${d.device} · ${d.vocab_size} tokens`;
+                    `<span class="dot"></span> ${escapeHtml(d.model)} · ${escapeHtml(d.device)} · ${escapeHtml(d.vocab_size)} tokens`;
             } catch {
                 document.getElementById("modelStatus").textContent = "Server disconnected";
             }
@@ -444,9 +550,20 @@
             document.getElementById("batchView").classList.toggle("hidden", mode !== "batch");
         }
 
-        function syncSliders() {
-            document.getElementById("dupVal").textContent = Number(document.getElementById("dupRange").value).toFixed(2);
-            document.getElementById("simVal").textContent = Number(document.getElementById("simRange").value).toFixed(2);
+        function syncSliders(changed) {
+            const dupEl = document.getElementById("dupRange");
+            const simEl = document.getElementById("simRange");
+            let dup = parseFloat(dupEl.value);
+            let sim = parseFloat(simEl.value);
+            if (changed === "sim" && sim > dup) {
+                dup = sim;
+                dupEl.value = dup.toFixed(2);
+            } else if (changed === "dup" && dup < sim) {
+                sim = dup;
+                simEl.value = sim.toFixed(2);
+            }
+            document.getElementById("dupVal").textContent = dup.toFixed(2);
+            document.getElementById("simVal").textContent = sim.toFixed(2);
         }
 
         function loadPreset(a, b) {
@@ -457,90 +574,131 @@
 
         function renderTokens(elId, tokens) {
             document.getElementById(elId).innerHTML = tokens
-                .map(x => `<span class="tok ${x.in_vocab ? '' : 'unk'}" title="${x.in_vocab ? 'Known' : 'Unknown (<UNK>)'}">${x.t}</span>`)
+                .map(x => `<span class="tok ${x.in_vocab ? '' : 'unk'}" title="${x.in_vocab ? 'Known' : 'Unknown (&lt;UNK&gt;)'}">${escapeHtml(x.t)}</span>`)
                 .join("");
         }
 
         async function runCompare() {
             const q1 = document.getElementById("q1").value.trim();
             const q2 = document.getElementById("q2").value.trim();
-            if (!q1 || !q2) return;
+            showError("pairError", "");
+            if (!q1 || !q2) {
+                showError("pairError", "Both questions are required.");
+                return;
+            }
 
-            const res = await fetch("/api/compare", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
+            const btn = document.getElementById("compareBtn");
+            btn.disabled = true;
+            btn.textContent = "Comparing...";
+            try {
+                const d = await postJson("/api/compare", {
                     q1, q2,
                     dup_threshold: parseFloat(document.getElementById("dupRange").value),
                     sim_threshold: parseFloat(document.getElementById("simRange").value),
-                }),
-            });
-            const d = await res.json();
-            if (d.error) return alert(d.error);
+                });
 
-            document.getElementById("pairResult").style.display = "block";
-            document.getElementById("scoreText").textContent = (d.score >= 0 ? "+" : "") + d.score.toFixed(2);
-            const badge = document.getElementById("statusBadge");
-            badge.textContent = d.status;
-            badge.className = "badge " + d.status;
-            renderTokens("toks1", d.tokens_1);
-            renderTokens("toks2", d.tokens_2);
+                document.getElementById("pairResult").style.display = "block";
+                document.getElementById("scoreText").textContent = (d.score >= 0 ? "+" : "") + d.score.toFixed(2);
+                const badge = document.getElementById("statusBadge");
+                badge.textContent = d.status;
+                badge.className = "badge " + d.status;
+                renderTokens("toks1", d.tokens_1);
+                renderTokens("toks2", d.tokens_2);
+            } catch (err) {
+                showError("pairError", err.message || "Failed to compare questions.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Compare Questions";
+            }
         }
 
         function loadSamplePaper() {
             document.getElementById("batchInput").value = [
                 "What is Mitosis?",
                 "Define Mitosis.",
-                "What is Meiosis?",
-                "Solve for x: 3x + 7 = 22",
-                "Solve for x: 3x - 7 = 22",
                 "What is the SI unit of pressure?",
                 "Name the standard SI unit used to measure pressure.",
-                "What is the SI unit of force?",
                 "संज्ञा किसे कहते हैं?",
                 "संज्ञा की परिभाषा लिखिए।",
-                "सर्वनाम किसे कहते हैं?"
+                "Solve for x: 3x + 7 = 22",
+                "Solve for x: 3x - 7 = 22",
+                "What is Mitosis?",
+                "What is Meiosis?",
+                "What is the SI unit of pressure?",
+                "What is the SI unit of force?"
             ].join("\n");
+            updateBatchCount();
+            showError("batchError", "");
         }
 
         async function runBatch() {
-            const lines = document.getElementById("batchInput").value.split("\n").map(s => s.trim()).filter(Boolean);
-            if (lines.length < 2) return alert("Enter at least 2 questions.");
-
-            const res = await fetch("/api/batch", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    questions: lines,
-                    dup_threshold: parseFloat(document.getElementById("dupRange").value),
-                    sim_threshold: parseFloat(document.getElementById("simRange").value),
-                }),
-            });
-            const d = await res.json();
-            if (d.error) return alert(d.error);
-
-            document.getElementById("batchResult").style.display = "block";
-            document.getElementById("batchStats").innerHTML =
-                `<span>Questions: <b>${d.total_questions}</b></span>` +
-                `<span>Pairs Checked: <b>${d.total_pairs_checked}</b></span>` +
-                `<span>Duplicates: <b style="color:#f87171">${d.duplicates}</b></span>` +
-                `<span>Similar: <b style="color:#fbbf24">${d.similar}</b></span>`;
-
-            const container = document.getElementById("batchMatches");
-            if (d.matches.length === 0) {
-                container.innerHTML = `<p style="color:var(--muted);margin-top:10px;">No duplicate or similar pairs found.</p>`;
+            const lines = getBatchLines();
+            showError("batchError", "");
+            if (lines.length < 2) {
+                showError("batchError", "Enter at least 2 questions (one per line).");
                 return;
             }
-            container.innerHTML = d.matches.map(m => `
+
+            const btn = document.getElementById("batchBtn");
+            btn.disabled = true;
+            btn.textContent = "Scanning...";
+            try {
+                const d = await postJson("/api/batch", {
+                    questions: lines,
+                    mode: "paired",
+                    include_different: true,
+                    dup_threshold: parseFloat(document.getElementById("dupRange").value),
+                    sim_threshold: parseFloat(document.getElementById("simRange").value),
+                });
+
+                document.getElementById("batchResult").style.display = "block";
+                document.getElementById("batchStats").innerHTML =
+                    `<span>Questions: <b>${d.total_questions}</b></span>` +
+                    `<span>Pairs Checked: <b>${d.total_pairs_checked}</b></span>` +
+                    `<span>Duplicates: <b style="color:#f87171">${d.duplicates}</b></span>` +
+                    `<span>Similar: <b style="color:#fbbf24">${d.similar}</b></span>` +
+                    `<span>Different: <b style="color:#34d399">${d.different}</b></span>`;
+
+                const notices = [];
+                if (d.unpaired_question) {
+                    notices.push(`Last line has no pair (skipped): Q${d.unpaired_question.i} "${d.unpaired_question.q}"`);
+                }
+                if (d.skipped_blank > 0) {
+                    notices.push(`${d.skipped_blank} line(s) had no searchable tokens.`);
+                }
+                if (d.matches_truncated) {
+                    notices.push(`Showing first ${d.matches.length} of ${d.total_matches} pairs.`);
+                }
+                const noticeEl = document.getElementById("batchNotice");
+                if (notices.length > 0) {
+                    noticeEl.style.display = "block";
+                    noticeEl.textContent = notices.join(" ");
+                } else {
+                    noticeEl.style.display = "none";
+                    noticeEl.textContent = "";
+                }
+
+                const container = document.getElementById("batchMatches");
+                if (d.matches.length === 0) {
+                    container.innerHTML = `<p style="color:var(--muted);margin-top:10px;">No pairs found.</p>`;
+                    return;
+                }
+                container.innerHTML = d.matches.map((m, idx) => `
         <div class="match-item">
           <div class="match-head">
-            <span class="badge ${m.status}">${m.status}</span>
-            <b>Score: ${(m.score >= 0 ? "+" : "") + m.score.toFixed(2)}</b>
+            <span class="badge ${escapeHtml(m.status)}">${escapeHtml(m.status)}</span>
+            <b>Pair ${idx + 1} · Score: ${(m.score >= 0 ? "+" : "") + m.score.toFixed(2)}</b>
           </div>
-          <div><b>Q${m.i}:</b> ${m.q1}</div>
-          <div><b>Q${m.j}:</b> ${m.q2}</div>
+          <div class="match-text"><b>Q${m.i}:</b> ${escapeHtml(m.q1)}</div>
+          <div class="match-text"><b>Q${m.j}:</b> ${escapeHtml(m.q2)}</div>
         </div>
       `).join("");
+            } catch (err) {
+                showError("batchError", err.message || "Failed to scan questions.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Scan Pairs";
+            }
         }
     </script>
 </body>
