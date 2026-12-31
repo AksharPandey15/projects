@@ -1,5 +1,6 @@
 import argparse
 import csv
+import html
 import json
 import math
 import os
@@ -46,13 +47,35 @@ TEMPERATURE = 0.1  # InfoNCE scale = 10.0
 # 1. MULTILINGUAL + MATH-AWARE TOKENIZER
 #    (Keep identical to what/app.py)
 # ==========================================
+HTML_TAG_RE = re.compile(
+    r"<!--.*?-->|"
+    r"</[a-zA-Z][a-zA-Z0-9]*\s*>|"
+    r"<[a-zA-Z][a-zA-Z0-9]*(?:\s+[a-zA-Z_:][\w:.-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*/?>",
+    re.DOTALL,
+)
+TEX_WRAPPER_RE = re.compile(r"\{/?tex\}", re.IGNORECASE)
+
+
+def clean_markup(text):
+    text = HTML_TAG_RE.sub(" ", text)
+    text = html.unescape(text)
+    text = TEX_WRAPPER_RE.sub(" ", text)
+    text = text.replace("\\(", " ").replace("\\)", " ").replace("\\[", " ").replace("\\]", " ")
+    text = text.replace("$$", " ").replace("$", " ")
+    text = text.replace("{", "").replace("}", "")
+    return text
+
+
 def tokenize(text):
+    text = clean_markup(text)
     text = text.lower()
+    text = text.replace("\xa0", " ")
+    text = text.replace("−", "-")
     text = text.replace("%", " percent ")
     text = text.replace("×", " * ").replace("÷", " / ")
     text = text.replace("।", " ").replace("॥", " ")
     text = re.sub(r"([+\-*/^=()])", r" \1 ", text)
-    text = re.sub(r"(\d)([a-z])", r"\1 \2", text)
+    text = re.sub(r"(\d)\s*([a-z])", r"\1 \2", text)
     text = re.sub(r"[^a-z0-9\u0900-\u097f+\-*/^=()\s]", " ", text)
     return text.split()
 
