@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="gold">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cinematic New Year 2027 experience with autonomous sky drones, physics fireworks, harbor water reflections, global midnight wave map, synthesized audio, and PNG greeting card studio.">
+  <meta name="theme-color" content="#04050a">
+  <title>New Year 2027 — Midnight Experience</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305070e'/%3E%3Cpath d='M32 10l4.6 15.4L52 30l-15.4 4.6L32 50l-4.6-15.4L12 30l15.4-4.6z' fill='%23f0cf85'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Full-viewport sky, aurora, drones, skyline & harbor reflection canvas -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="shockwave-ring" id="shockwave-ring" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+  <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
+
+  <!-- Minimal Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../" class="nav-back" title="Back to projects">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+        <span>Projects</span>
+      </a>
+      <span class="divider-dot" aria-hidden="true"></span>
+      <span class="status-pill" id="mode-pill" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="mode-pill-text">LIVE · MMXXVI → MMXXVII</span>
+      </span>
+    </div>
+
+    <nav class="topbar-actions" aria-label="Experience controls">
+      <button type="button" class="icon-btn" id="drone-btn" aria-pressed="true" title="Toggle autonomous sky drones (D)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="2.2"></circle>
+          <circle cx="5" cy="5" r="2"></circle>
+          <circle cx="19" cy="5" r="2"></circle>
+          <circle cx="5" cy="19" r="2"></circle>
+          <circle cx="19" cy="19" r="2"></circle>
+          <path d="M6.5 6.5l4 4M17.5 6.5l-4 4M6.5 17.5l4-4M17.5 17.5l-4-4"></path>
+        </svg>
+        <span class="btn-label">Drones</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="sound-btn" aria-pressed="false" title="Toggle synthesized audio (M)">
+        <svg class="icon-sound-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg class="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span class="btn-label">Sound</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="studio-toggle-btn" aria-expanded="false" aria-controls="studio-drawer" title="Show director controls (S)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+        <span class="btn-label">Studio</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="fullscreen-btn" title="Toggle fullscreen (F)">
+        <svg class="icon-fs-enter" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+        <svg class="icon-fs-exit" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+          <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+          <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+          <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+        </svg>
+        <span class="btn-label">Expand</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Floating Show Director Studio Drawer -->
+  <aside class="studio-drawer" id="studio-drawer" aria-label="Show Director Studio" hidden>
+    <div class="studio-head">
+      <span class="studio-title">Show Director</span>
+      <button type="button" class="studio-close" id="studio-close-btn" aria-label="Close Studio">×</button>
+    </div>
+
+    <div class="studio-group">
+      <span class="studio-label">Color Theme</span>
+      <div class="studio-swatches" role="radiogroup" aria-label="Color theme">
+        <button type="button" class="swatch-btn is-active" data-theme-pick="gold" title="Champagne Gold">
+          <span class="swatch-dot" style="background: linear-gradient(135deg,#fff3cd,#d4a64c)"></span>
+          <span>Gold</span>
+        </button>
+        <button type="button" class="swatch-btn" data-theme-pick="aurora" title="Aurora Ice">
+          <span class="swatch-dot" style="background: linear-gradient(135deg,#b5fffc,#48c6ef)"></span>
+          <span>Aurora</span>
+        </button>
+        <button type="button" class="swatch-btn" data-theme-pick="tokyo" title="Tokyo Neon">
+          <span class="swatch-dot" style="background: linear-gradient(135deg,#ff7eb3,#7afcff)"></span>
+          <span>Tokyo</span>
+        </button>
+        <button type="button" class="swatch-btn" data-theme-pick="rose" title="Rose Champagne">
+          <span class="swatch-dot" style="background: linear-gradient(135deg,#ffe2ec,#e88aa9)"></span>
+          <span>Rose</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="studio-group">
+      <span class="studio-label">Drone Formation</span>
+      <div class="studio-pills" data-control="drone">
+        <button type="button" class="mini-pill is-active" data-formation="2027">2027</button>
+        <button type="button" class="mini-pill" data-formation="globe">Globe</button>
+        <button type="button" class="mini-pill" data-formation="star">Star</button>
+        <button type="button" class="mini-pill" data-formation="heart">Heart</button>
+        <button type="button" class="mini-pill" data-formation="infinity">∞</button>
+        <button type="button" class="mini-pill" data-formation="off">Off</button>
+      </div>
+    </div>
+
+    <div class="studio-group">
+      <span class="studio-label">Firework Shell</span>
+      <div class="studio-pills" data-control="shell">
+        <button type="button" class="mini-pill is-active" data-shell="auto">Auto</button>
+        <button type="button" class="mini-pill" data-shell="willow">Willow</button>
+        <button type="button" class="mini-pill" data-shell="brocade">Brocade</button>
+        <button type="button" class="mini-pill" data-shell="ring">Saturn</button>
+        <button type="button" class="mini-pill" data-shell="heart">Heart</button>
+        <button type="button" class="mini-pill" data-shell="crossette">Split</button>
+      </div>
+    </div>
+
+    <div class="studio-group">
+      <span class="studio-label">Show Intensity</span>
+      <div class="studio-pills" data-control="intensity">
+        <button type="button" class="mini-pill" data-intensity="ambient">Calm</button>
+        <button type="button" class="mini-pill is-active" data-intensity="festival">Festival</button>
+        <button type="button" class="mini-pill" data-intensity="finale">Finale</button>
+      </div>
+    </div>
+
+    <div class="studio-actions">
+      <button type="button" class="studio-action-btn" id="studio-barrage-btn">Fire V-Fan Finale</button>
+      <button type="button" class="studio-action-btn" id="studio-card-btn">Export 2027 Card</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Hero Countdown Stage -->
+    <section class="hero" id="hero">
+      <div class="hero-inner" id="hero-tilt">
+        <div class="eyebrow">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          <span id="eyebrow-text">New Year’s Eve · Harbor Edition</span>
+          <span class="eyebrow-line" aria-hidden="true"></span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="title-serif" id="hero-serif">Counting down to</span>
+          <span class="year-monument" id="hero-year" data-text="2027">2027</span>
+        </h1>
+
+        <p class="hero-subtitle" id="hero-subtitle">Click or drag anywhere across the sky to launch shells — reflections ripple live across the harbor below.</p>
+
+        <!-- Precision Split-Flap Horological Clock -->
+        <div class="clock-grid" id="clock-grid" role="timer" aria-live="off" aria-label="Time remaining until New Year 2027">
+          <div class="clock-card">
+            <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="55"></circle>
+              <circle class="ring-fill" id="ring-days" cx="60" cy="60" r="55"></circle>
+            </svg>
+            <div class="clock-content">
+              <span class="clock-value" id="days">00</span>
+              <span class="clock-label">Days</span>
+            </div>
+          </div>
+
+          <div class="clock-card">
+            <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="55"></circle>
+              <circle class="ring-fill" id="ring-hours" cx="60" cy="60" r="55"></circle>
+            </svg>
+            <div class="clock-content">
+              <span class="clock-value" id="hours">00</span>
+              <span class="clock-label">Hours</span>
+            </div>
+          </div>
+
+          <div class="clock-card">
+            <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="55"></circle>
+              <circle class="ring-fill" id="ring-minutes" cx="60" cy="60" r="55"></circle>
+            </svg>
+            <div class="clock-content">
+              <span class="clock-value" id="minutes">00</span>
+              <span class="clock-label">Minutes</span>
+            </div>
+          </div>
+
+          <div class="clock-card clock-card--seconds">
+            <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="55"></circle>
+              <circle class="ring-fill" id="ring-seconds" cx="60" cy="60" r="55"></circle>
+            </svg>
+            <div class="clock-content">
+              <span class="clock-value" id="seconds">00</span>
+              <span class="clock-label">Seconds</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aerospace Sub-Second Precision Ticker -->
+        <div class="precision-ticker" id="precision-ticker" aria-live="off">
+          <span class="ticker-dot" aria-hidden="true"></span>
+          <span class="ticker-text" id="ticker-readout">T−00:00:00.000</span>
+        </div>
+
+        <!-- Celebration Panel (shown at midnight or preview) -->
+        <div class="celebration-panel" id="celebration-panel" hidden>
+          <div class="celebration-badge">MIDNIGHT ACHIEVED</div>
+          <p class="celebration-headline">Happy New Year, 2027.</p>
+          <p class="celebration-copy" id="celebration-copy">May this year bring bold craft, clear focus, lasting health, and nights as electric as this one.</p>
+          <div class="celebration-elapsed" id="celebration-elapsed">
+            <span class="elapsed-label">2027 Elapsed</span>
+            <span class="elapsed-value" id="elapsed-readout">00d 00h 00m 00s</span>
+          </div>
+        </div>
+
+        <!-- Year Progress Track -->
+        <div class="progress-module">
+          <div class="progress-meta">
+            <span class="progress-heading" id="progress-label">2026 Completion</span>
+            <span class="progress-pct" id="progress-pct">0.00000%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+            <div class="progress-bar" id="progress-bar">
+              <span class="progress-head" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="progress-foot">
+            <span id="tz-active-readout">Detecting timezone…</span>
+            <span id="day-of-year-readout">Day — of —</span>
+          </div>
+        </div>
+
+        <!-- Primary Action Dock -->
+        <div class="control-dock">
+          <button type="button" class="cta-btn cta-btn--primary" id="preview-10s-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Preview Final 10s</span>
+          </button>
+
+          <button type="button" class="cta-btn" id="barrage-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span>Launch Finale</span>
+          </button>
+
+          <button type="button" class="cta-btn" id="celebrate-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"></path>
+            </svg>
+            <span>Trigger Midnight</span>
+          </button>
+
+          <button type="button" class="cta-btn cta-btn--ghost" id="reset-btn" hidden>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Return to Live</span>
+          </button>
+        </div>
+
+        <a href="#details" class="scroll-cue" aria-label="Scroll to global wave, greeting card studio, and time capsule">
+          <span>World Wave · Greeting Card · Time Capsule</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Below-the-fold Experience Modules -->
+    <section class="details-section" id="details">
+      <!-- Live Telemetry Strip -->
+      <div class="telemetry-grid" aria-label="Year telemetry">
+        <article class="telemetry-card">
+          <span class="telemetry-label">Local Clock</span>
+          <strong class="telemetry-value" id="stat-local-clock">--:--:--</strong>
+          <span class="telemetry-sub" id="stat-local-date">—</span>
+        </article>
+        <article class="telemetry-card">
+          <span class="telemetry-label" id="stat-seconds-label">Seconds to 2027</span>
+          <strong class="telemetry-value" id="stat-seconds-left">—</strong>
+          <span class="telemetry-sub" id="stat-seconds-sub">Selected timezone</span>
+        </article>
+        <article class="telemetry-card">
+          <span class="telemetry-label">Cities in 2027</span>
+          <strong class="telemetry-value" id="stat-cities-done">0 / 8</strong>
+          <span class="telemetry-sub" id="stat-cities-sub">Global midnight wave</span>
+        </article>
+        <article class="telemetry-card">
+          <span class="telemetry-label">Sky Telemetry</span>
+          <strong class="telemetry-value telemetry-value--small" id="stat-sky-info">0 Shells · 2027</strong>
+          <span class="telemetry-sub" id="stat-tz-target">—</span>
+        </article>
+      </div>
+
+      <!-- Global Midnight Wave + Animated Horizon Sweep -->
+      <section class="panel" aria-labelledby="world-heading">
+        <div class="panel-header">
+          <div>
+            <span class="panel-kicker">GLOBAL WAVE</span>
+            <h2 class="panel-title" id="world-heading">Midnight Sweep Around the World</h2>
+          </div>
+          <button type="button" class="chip-btn" id="use-local-btn">Use Local Time</button>
+        </div>
+
+        <div class="wave-timeline" id="wave-timeline" aria-label="Chronological midnight arrival line">
+          <div class="wave-track">
+            <div class="wave-sweep-fill" id="wave-sweep-fill"></div>
+            <div class="wave-cursor" id="wave-cursor" aria-hidden="true"></div>
+          </div>
+          <div class="wave-pins" id="wave-pins"></div>
+          <div class="wave-legend">
+            <span>First: Kiritimati (UTC+14)</span>
+            <span id="wave-progress-label">0% of planet has crossed midnight</span>
+            <span>Last: Los Angeles (UTC−8)</span>
+          </div>
+        </div>
+
+        <div class="world-grid" id="world-grid"></div>
+      </section>
+
+      <!-- Greeting Card Studio & 2027 Time Capsule Side by Side -->
+      <div class="dual-grid">
+        <section class="panel" aria-labelledby="card-heading">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">KEEPSAKE STUDIO</span>
+              <h2 class="panel-title" id="card-heading">2027 Greeting Card</h2>
+            </div>
+            <span class="capsule-count">PNG · 1600×900</span>
+          </div>
+
+          <div class="card-preview-wrap">
+            <canvas id="card-preview-canvas" width="800" height="450" aria-label="Live preview of your downloadable New Year 2027 greeting card"></canvas>
+          </div>
+
+          <div class="card-controls">
+            <input
+              type="text"
+              id="card-name-input"
+              class="capsule-input"
+              placeholder="Your name or family (e.g. Akshar)"
+              maxlength="42"
+              aria-label="Name for greeting card"
+            >
+            <input
+              type="text"
+              id="card-note-input"
+              class="capsule-input"
+              placeholder="Short wish (e.g. Cheers to bold beginnings.)"
+              maxlength="84"
+              aria-label="Message for greeting card"
+            >
+            <button type="button" class="capsule-submit" id="download-card-btn">Download HD Card</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="capsule-heading">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">TIME CAPSULE</span>
+              <h2 class="panel-title" id="capsule-heading">Intentions for 2027</h2>
+            </div>
+            <span class="capsule-count" id="capsule-count">0 saved</span>
+          </div>
+
+          <form class="capsule-form" id="capsule-form" autocomplete="off">
+            <input
+              type="text"
+              id="capsule-input"
+              class="capsule-input"
+              placeholder="Write a goal or note to your 2027 self…"
+              maxlength="140"
+              aria-label="New 2027 intention"
+            >
+            <button type="submit" class="capsule-submit">Add</button>
+          </form>
+
+          <div class="prompt-row" aria-label="Quick inspiration">
+            <button type="button" class="prompt-chip" data-prompt="Build and ship a project I’m truly proud of">Ship a flagship project</button>
+            <button type="button" class="prompt-chip" data-prompt="Stay consistent with health, sleep, and daily movement">Prioritize health</button>
+            <button type="button" class="prompt-chip" data-prompt="Learn one deep skill and read 12 books in 2027">Read 12 books</button>
+            <button type="button" class="prompt-chip" data-prompt="Make more time for friends, family, and new places">Explore more</button>
+          </div>
+
+          <ul class="capsule-list" id="capsule-list"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-shortcuts" aria-label="Keyboard shortcuts">
+      <span><kbd>Space</kbd> Launch</span>
+      <span><kbd>B</kbd> V-Fan Finale</span>
+      <span><kbd>D</kbd> Drones</span>
+      <span><kbd>S</kbd> Studio</span>
+      <span><kbd>M</kbd> Sound</span>
+      <span><kbd>F</kbd> Fullscreen</span>
+      <span><kbd>R</kbd> Live</span>
+    </div>
+    <p class="footer-copy">New Year 2027 Harbor Edition · Crafted by <a href="../">Akshar Pandey</a> · <span id="footer-date">—</span></p>
+  </footer>
+
+  <!-- Monumental final-10-second overlay -->
+  <div class="final-overlay" id="final-overlay" aria-hidden="true" hidden>
+    <span class="final-eyebrow">Final Countdown</span>
+    <span class="final-digit" id="final-digit">10</span>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Sky flash layer on big shells / midnight -->
+  <div class="flash-layer" id="flash-layer" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
